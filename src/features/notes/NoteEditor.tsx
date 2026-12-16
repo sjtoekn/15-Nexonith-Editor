@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { CodeEditor } from "./CodeEditor";
+import { languages } from "./languages";
 import { RichEditor } from "./RichEditor";
 import type { SaveState } from "../../services/notesDb";
 import type { Folder, Note } from "./types";
@@ -37,7 +39,9 @@ export function NoteEditor({
   onDeleteForever,
 }: Props) {
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  const isCode = note.kind === "code";
   const words = note.body.trim() ? note.body.trim().split(/\s+/).length : 0;
+  const lines = note.body.split("\n").length;
   const confirming = confirmId === note.id;
 
   return (
@@ -89,6 +93,19 @@ export function NoteEditor({
             >
               {note.favorite ? "Unfavorite" : "Favorite"}
             </button>
+            {isCode && (
+              <select
+                aria-label="Language"
+                value={note.language}
+                onChange={(e) => onChange(note.id, { language: e.target.value })}
+              >
+                {languages.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.label}
+                  </option>
+                ))}
+              </select>
+            )}
             <select
               aria-label="Folder"
               value={folders.some((f) => f.id === note.folderId) ? (note.folderId ?? "") : ""}
@@ -113,21 +130,30 @@ export function NoteEditor({
           autoComplete="off"
           aria-label="Note title"
           readOnly={trashed}
-          placeholder="Untitled"
+          placeholder={isCode ? "Untitled file" : "Untitled"}
           value={note.title}
           onChange={(e) => onChange(note.id, { title: e.target.value })}
         />
-        <RichEditor
-          key={note.id}
-          note={note}
-          readOnly={trashed}
-          onChange={(change) => onChange(note.id, change)}
-        />
+        {isCode ? (
+          <CodeEditor
+            key={note.id}
+            note={note}
+            readOnly={trashed}
+            onChange={(change) => onChange(note.id, change)}
+          />
+        ) : (
+          <RichEditor
+            key={note.id}
+            note={note}
+            readOnly={trashed}
+            onChange={(change) => onChange(note.id, change)}
+          />
+        )}
       </div>
       <div className="status">
         <span role="status">{saveText[saveState]}</span>
         <span>
-          {words} words, {note.body.length} characters
+          {isCode ? `${lines} lines` : `${words} words`}, {note.body.length} characters
         </span>
       </div>
     </div>

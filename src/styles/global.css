@@ -6,6 +6,13 @@
   --line: #dadde8;
   --accent: #4f46e5;
   --on-accent: #ffffff;
+  --syn-keyword: #a626a4;
+  --syn-string: #3f7d20;
+  --syn-number: #b4551a;
+  --syn-comment: #8a8f9e;
+  --syn-function: #2c5fd1;
+  --syn-type: #0f7b8a;
+  --syn-property: #c0392b;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 14px;
   color: var(--ink);
@@ -22,6 +29,13 @@
     --line: #313544;
     --accent: #8b85ff;
     --on-accent: #111322;
+    --syn-keyword: #c792ea;
+    --syn-string: #a5d37a;
+    --syn-number: #f2a468;
+    --syn-comment: #7d8499;
+    --syn-function: #82aaff;
+    --syn-type: #5fd0dc;
+    --syn-property: #f58b8b;
   }
 }
 
@@ -38,6 +52,13 @@
   --line: #313544;
   --accent: #8b85ff;
   --on-accent: #111322;
+  --syn-keyword: #c792ea;
+  --syn-string: #a5d37a;
+  --syn-number: #f2a468;
+  --syn-comment: #7d8499;
+  --syn-function: #82aaff;
+  --syn-type: #5fd0dc;
+  --syn-property: #f58b8b;
 }
 
 body {
@@ -517,4 +538,12 @@ button.primary:hover {
 
 .rich img.ProseMirror-selectednode {
   outline: 2px solid var(--accent);
+}
+
+.code-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 6px;
 }

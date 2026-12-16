@@ -7,6 +7,7 @@ The project is in early development. This changelog records verified repository 
 ## [Unreleased]
 
 ### Added
+- Code files: a new Code section with a CodeMirror 6 editor, line numbers, syntax highlighting (JavaScript, TypeScript, HTML, CSS, JSON, Python, Rust, SQL, Markdown) in light and dark themes, a language picker, Tab indent and bracket matching. Code files use the same tabs, pin, favorite, Trash and autosave as notes; All Notes and Folders list notes only. Adds migration 005 (`kind`, `language`) and the `@codemirror/*` packages.
 - Export a note as Markdown, HTML or plain text from the Export button (save dialog; images are embedded). Adds the Tauri dialog and fs plugins, limited to `dialog:allow-save` and `fs:allow-write-text-file` for the chosen file.
 - Markdown support: pasting Markdown text converts it to rich text, and notes can be exported as Markdown.
 - Undo and Redo buttons in the formatting bar (⌘Z and ⇧⌘Z still work).

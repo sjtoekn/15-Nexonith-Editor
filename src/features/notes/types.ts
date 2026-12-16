@@ -9,6 +9,9 @@ export type Note = {
   folderId: string | null;
   // Rich-text HTML; null for notes that have only ever been plain text.
   html: string | null;
+  // "code" notes are edited in the code editor; their text is in `body`.
+  kind: "note" | "code";
+  language: string;
 };
 
 export type Folder = { id: string; name: string };

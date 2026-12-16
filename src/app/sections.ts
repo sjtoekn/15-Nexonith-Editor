@@ -4,6 +4,7 @@ export const sections = [
   { id: "favorites", label: "Favorites", empty: "Notes you mark as favorite will appear here." },
   { id: "pinned", label: "Pinned", empty: "Notes you pin will appear here." },
   { id: "folders", label: "Folders", empty: "Your folders will appear here." },
+  { id: "code", label: "Code", empty: "Your code files will appear here." },
   { id: "trash", label: "Trash", empty: "Deleted notes will appear here." },
   { id: "settings", label: "Settings", empty: "Settings are not available yet." },
 ] as const;

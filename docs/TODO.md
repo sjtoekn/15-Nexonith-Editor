@@ -33,7 +33,7 @@
 
 ## පියවර 5: Code Editor
 
-- [ ] 17. CodeMirror 6, syntax highlighting, line numbers
+- [x] 17. CodeMirror 6, syntax highlighting, line numbers
 - [ ] 18. Multiple tabs, find/replace, indentation, word wrap
 - [ ] 19. Unsaved-change warning සහ ලොකු files test කිරීම
 

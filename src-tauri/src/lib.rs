@@ -27,6 +27,12 @@ pub fn run() {
             sql: include_str!("../migrations/004_images.sql"),
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 5,
+            description: "add_code_files",
+            sql: include_str!("../migrations/005_code_files.sql"),
+            kind: MigrationKind::Up,
+        },
     ];
 
     tauri::Builder::default()

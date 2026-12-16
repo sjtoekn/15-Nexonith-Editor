@@ -58,10 +58,18 @@ export function NotesView({ section, onShowAll }: Props) {
     currentFolder
       ? n.folderId === currentFolder.id
       : n.folderId === null || !folderIds.has(n.folderId);
+  // Code files live in the Code section; All Notes and Folders list notes only.
+  const inKind = (n: Note) =>
+    section === "code"
+      ? n.kind === "code"
+      : section === "all" || section === "folders"
+        ? n.kind === "note"
+        : true;
   const inSection = (n: Note) =>
     inTrash
       ? n.deletedAt !== null
       : n.deletedAt === null &&
+        inKind(n) &&
         (section === "favorites"
           ? n.favorite
           : section === "pinned"
@@ -147,12 +155,14 @@ export function NotesView({ section, onShowAll }: Props) {
       deletedAt: null,
       html: null,
       folderId: section === "folders" && currentFolder ? currentFolder.id : null,
+      kind: section === "code" ? "code" : "note",
+      language: "plain",
     };
     setNotes((list) => [note, ...list]);
     queueSave(note);
     open(note.id);
     setQuery("");
-    if (section !== "folders") onShowAll();
+    if (section !== "folders" && section !== "code") onShowAll();
   }
 
   function update(id: string, change: Partial<Note>) {
@@ -267,7 +277,7 @@ export function NotesView({ section, onShowAll }: Props) {
             </button>
           ) : (
             <button type="button" className="primary" onClick={create}>
-              New note
+              {section === "code" ? "New file" : "New note"}
             </button>
           )}
         </div>
