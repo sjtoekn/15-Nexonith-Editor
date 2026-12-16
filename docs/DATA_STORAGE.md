@@ -17,3 +17,9 @@ Rich text (migration 003): `notes.content` holds the note as HTML and is NULL
 for notes that were only ever plain text. `notes.body` always holds the plain
 text, so search, previews and word counts do not need to read HTML. When HTML
 is loaded, TipTap drops anything outside its schema (scripts, unknown tags).
+
+Images (migration 004): pictures live in the `images` table as data URLs, and a
+note's HTML only holds `<img data-image-id="...">`. An image is written before the
+note refers to it. Images are not removed when a note or a picture inside it is
+deleted yet, so the database can keep unused images until a cleanup is added.
+Pictures pasted from the web (an `<img>` without an id) are ignored.

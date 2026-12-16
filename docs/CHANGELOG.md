@@ -7,6 +7,8 @@ The project is in early development. This changelog records verified repository 
 ## [Unreleased]
 
 ### Added
+- Images in notes: add with the Image button or by pasting. PNG, JPEG, WebP and GIF; large pictures are shrunk to 1600 px. Images are stored in SQLite (migration 004).
+- Links open in the default browser or mail app with ⌘+click, or with the Open button in the link bar (adds the Tauri opener plugin).
 - Tables in notes: insert a 3x3 table, add or delete rows and columns, toggle the header row, delete the table.
 - Checklists (clickable checkboxes, nested) and links in notes. Links are edited with the Link button and are not opened on click yet; only http, https and mailto addresses are accepted.
 - Rich-text note editor (TipTap) with a formatting toolbar: bold, italic, strike, code, headings, lists, quote and code block. Existing plain-text notes open unchanged and are converted only when edited.

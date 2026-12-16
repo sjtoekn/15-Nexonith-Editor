@@ -4,6 +4,10 @@ import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { TableKit } from "@tiptap/extension-table";
 import StarterKit from "@tiptap/starter-kit";
 import { useEffect, useRef, useState } from "react";
+import { saveImage } from "../../services/notesDb";
+import { openExternal } from "../../services/openLink";
+import { IMAGE_TYPES, imageToDataUrl } from "./imageFile";
+import { NoteImage } from "./NoteImage";
 import type { Note } from "./types";
 
 function escapeHtml(text: string) {
@@ -30,6 +34,25 @@ type Props = {
 export function RichEditor({ note, readOnly, onChange }: Props) {
   const latest = useRef(onChange);
   latest.current = onChange;
+  const editorRef = useRef<Editor | null>(null);
+  const [imageError, setImageError] = useState<string | null>(null);
+
+  async function addImage(file: File) {
+    setImageError(null);
+    try {
+      const id = await saveImage(await imageToDataUrl(file));
+      editorRef.current
+        ?.chain()
+        .focus()
+        .insertContent({ type: "image", attrs: { imageId: id, alt: "" } })
+        .run();
+    } catch (error) {
+      console.error("Could not add image:", error);
+      setImageError(
+        error instanceof Error ? error.message : "Could not add the image.",
+      );
+    }
+  }
 
   const editor = useEditor({
     extensions: [
@@ -46,17 +69,29 @@ export function RichEditor({ note, readOnly, onChange }: Props) {
       TaskItem.configure({ nested: true }),
       // Column resizing is left out: it needs inline widths that are not saved cleanly.
       TableKit.configure({ table: { resizable: false } }),
+      NoteImage,
     ],
     content: note.html ?? textToHtml(note.body),
     editable: !readOnly,
     editorProps: {
       handleDOMEvents: {
         click: (_view, event) => {
-          if (event.target instanceof Element && event.target.closest("a")) {
-            event.preventDefault();
-          }
+          const link =
+            event.target instanceof Element ? event.target.closest("a") : null;
+          if (!link) return false;
+          event.preventDefault();
+          // A plain click edits the text; ⌘+click opens the link.
+          if (event.metaKey) void openExternal(link.getAttribute("href"));
           return false;
         },
+      },
+      handlePaste: (_view, event) => {
+        const file = Array.from(event.clipboardData?.files ?? []).find((f) =>
+          f.type.startsWith("image/"),
+        );
+        if (!file) return false;
+        void addImage(file);
+        return true;
       },
       attributes: {
         class: "rich",
@@ -75,19 +110,34 @@ export function RichEditor({ note, readOnly, onChange }: Props) {
       }),
   });
 
+  editorRef.current = editor;
+
   useEffect(() => {
     editor.setEditable(!readOnly);
   }, [editor, readOnly]);
 
   return (
     <>
-      {!readOnly && <FormatBar editor={editor} />}
+      {!readOnly && (
+        <FormatBar editor={editor} onImage={(file) => void addImage(file)} />
+      )}
+      {imageError && (
+        <p role="alert" className="format-error">
+          {imageError}
+        </p>
+      )}
       <EditorContent editor={editor} className="rich-wrap" />
     </>
   );
 }
 
-function FormatBar({ editor }: { editor: Editor }) {
+function FormatBar({
+  editor,
+  onImage,
+}: {
+  editor: Editor;
+  onImage: (file: File) => void;
+}) {
   const active = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -109,6 +159,7 @@ function FormatBar({ editor }: { editor: Editor }) {
   });
   const [linkOpen, setLinkOpen] = useState(false);
   const [url, setUrl] = useState("");
+  const fileInput = useRef<HTMLInputElement>(null);
   const run = () => editor.chain().focus();
   const items: [string, boolean, () => void][] = [
     ["Bold", active.bold, () => run().toggleBold().run()],
@@ -187,6 +238,24 @@ function FormatBar({ editor }: { editor: Editor }) {
         </button>
         <button
           type="button"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => fileInput.current?.click()}
+        >
+          Image
+        </button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept={IMAGE_TYPES}
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (file) onImage(file);
+          }}
+        />
+        <button
+          type="button"
           aria-pressed={active.link}
           onMouseDown={(e) => e.preventDefault()}
           onClick={openLink}
@@ -226,6 +295,13 @@ function FormatBar({ editor }: { editor: Editor }) {
           />
           <button type="button" onClick={applyLink}>
             Apply
+          </button>
+          <button
+            type="button"
+            disabled={!normalizeUrl(url)}
+            onClick={() => void openExternal(normalizeUrl(url))}
+          >
+            Open
           </button>
         </div>
       )}

@@ -27,7 +27,9 @@ type Row = {
 
 // Loads every note, including those in the Trash.
 export async function loadNotes(): Promise<Note[]> {
-  const rows = await (await db()).select<Row[]>(
+  const rows = await (
+    await db()
+  ).select<Row[]>(
     `SELECT id, title, body, updated_at AS updatedAt, pinned, favorite, deleted_at AS deletedAt,
             folder_id AS folderId, content AS html
      FROM notes ORDER BY created_at DESC`,
@@ -112,6 +114,41 @@ async function flush() {
   }
 }
 
+// Images are written before a note refers to them, so a saved note never
+// points at a missing picture.
+const imageCache = new Map<string, Promise<string | null>>();
+
+export async function saveImage(dataUrl: string) {
+  const id = crypto.randomUUID();
+  await (
+    await db()
+  ).execute("INSERT INTO images (id, data, created_at) VALUES ($1, $2, $3)", [
+    id,
+    dataUrl,
+    Date.now(),
+  ]);
+  imageCache.set(id, Promise.resolve(dataUrl));
+  return id;
+}
+
+export function loadImage(id: string) {
+  let found = imageCache.get(id);
+  if (!found) {
+    found = db()
+      .then((database) =>
+        database.select<{ data: string }[]>(
+          "SELECT data FROM images WHERE id = $1",
+          [id],
+        ),
+      )
+      .then((rows) => rows[0]?.data ?? null);
+    // Do not cache failures, so a later attempt can succeed.
+    found.catch(() => imageCache.delete(id));
+    imageCache.set(id, found);
+  }
+  return found;
+}
+
 export async function loadFolders() {
   return (await db()).select<Folder[]>(
     "SELECT id, name FROM folders ORDER BY created_at, id",
@@ -147,7 +184,10 @@ export function queueFolderSave(folder: Folder) {
 // Deleting a folder keeps its notes: they simply lose their folder.
 export function queueFolderDelete(id: string) {
   queueFolderJob(async (database) => {
-    await database.execute("UPDATE notes SET folder_id = NULL WHERE folder_id = $1", [id]);
+    await database.execute(
+      "UPDATE notes SET folder_id = NULL WHERE folder_id = $1",
+      [id],
+    );
     await database.execute("DELETE FROM folders WHERE id = $1", [id]);
   });
 }

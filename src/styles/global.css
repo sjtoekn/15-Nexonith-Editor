@@ -427,7 +427,7 @@ button.primary:hover {
 
 .link-edit {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1fr auto auto;
   gap: 6px;
 }
 
@@ -499,4 +499,22 @@ button.primary:hover {
 
 .rich .selectedCell {
   background: var(--side);
+}
+
+.format-error {
+  margin: 0;
+  color: #e5484d;
+  font-size: 13px;
+}
+
+.rich img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 0 0.6em;
+  border-radius: 4px;
+}
+
+.rich img.ProseMirror-selectednode {
+  outline: 2px solid var(--accent);
 }
