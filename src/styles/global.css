@@ -322,6 +322,7 @@ button.primary:hover {
 
 .settings fieldset {
   display: flex;
+  flex-wrap: wrap;
   gap: 16px;
   margin: 0 0 24px;
   border: 1px solid var(--line);
@@ -346,6 +347,31 @@ button.primary:hover {
 .settings input {
   margin: 0;
   accent-color: var(--accent);
+}
+
+.shortcuts {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.shortcuts th {
+  text-align: left;
+  font-weight: 600;
+  padding: 12px 0 4px;
+}
+
+.shortcuts td {
+  padding: 2px 24px 2px 0;
+  color: var(--muted);
+}
+
+.shortcuts kbd {
+  font: inherit;
+  color: var(--ink);
+}
+
+.save-folder {
+  overflow-wrap: anywhere;
 }
 
 .backup-actions {
@@ -417,7 +443,9 @@ button.primary:hover {
 .rich {
   min-height: 100%;
   padding: 8px 10px;
-  line-height: 1.6;
+  font-family: var(--note-font);
+  font-size: var(--editor-size);
+  line-height: var(--editor-line);
   outline: none;
 }
 

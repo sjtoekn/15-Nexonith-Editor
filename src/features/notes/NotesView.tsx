@@ -23,6 +23,7 @@ import {
   showInFolder,
   writeFile,
 } from "../../services/files";
+import { getEditorPrefs } from "../../services/editorPrefs";
 import { autoBackup, RESTORED_EVENT } from "../../services/backup";
 import { IMPORT_EXTENSIONS, importContent } from "./importNote";
 import { FolderTree } from "./FolderTree";
@@ -403,7 +404,12 @@ export function NotesView({ section, onShowAll }: Props) {
     if (!note || note.kind !== "code" || note.deletedAt !== null) return;
     setNotice(null);
     try {
-      const path = await pickSavePath(note.title, note.language, note.filePath);
+      const path = await pickSavePath(
+        note.title,
+        note.language,
+        note.filePath,
+        getEditorPrefs().saveFolder,
+      );
       if (!path) return;
       await writeLinked(id, path, note.body);
       const name = baseName(path);

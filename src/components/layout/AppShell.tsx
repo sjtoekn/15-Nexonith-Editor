@@ -2,6 +2,7 @@ import { useEffect, useState, type KeyboardEvent, type PointerEvent } from "reac
 import { sections, type SectionId } from "../../app/sections";
 import { SettingsView } from "../../features/settings/SettingsView";
 import { NotesView } from "../../features/notes/NotesView";
+import { stepFontSize } from "../../services/editorPrefs";
 import { Sidebar } from "./Sidebar";
 
 const MIN = 180;
@@ -33,11 +34,22 @@ export function AppShell() {
 
   useEffect(() => {
     function onKey(event: globalThis.KeyboardEvent) {
+      if (event.defaultPrevented || !event.metaKey || event.ctrlKey || event.altKey) return;
       // The note editor uses ⌘B for bold and marks the key as handled.
-      if (!event.defaultPrevented && event.metaKey && event.key.toLowerCase() === "b") {
-        event.preventDefault();
+      if (event.key.toLowerCase() === "b") {
         setOpen((value) => !value);
+      } else if (event.key === ",") {
+        setActive("settings");
+      } else if (event.key === "=" || event.key === "+") {
+        stepFontSize(1);
+      } else if (event.key === "-") {
+        stepFontSize(-1);
+      } else if (event.key === "0") {
+        stepFontSize(0);
+      } else {
+        return;
       }
+      event.preventDefault();
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

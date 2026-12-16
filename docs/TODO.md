@@ -46,7 +46,7 @@
 ## පියවර 7: ස්ථාවරත්වය
 
 - [ ] 23. Crash recovery, backup සහ restore (code ලියා ඇත; Mac එකේ test කළ පසු ✅)
-- [ ] 24. Settings සහ keyboard shortcuts
+- [ ] 24. Settings සහ keyboard shortcuts (code ලියා ඇත; Mac එකේ test කළ පසු ✅)
 - [ ] 25. Accessibility, performance, security, data-integrity tests
 
 ## පියවර 8: Release

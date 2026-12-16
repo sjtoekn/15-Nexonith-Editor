@@ -103,12 +103,18 @@ export async function readIfExists(path: string) {
 }
 
 // Asks where to save. Null means cancelled.
-export async function pickSavePath(title: string, language: string, current: string | null) {
+export async function pickSavePath(
+  title: string,
+  language: string,
+  current: string | null,
+  folder: string | null,
+) {
   const ext = extensionFor[language] ?? "txt";
   const name = title.trim().replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ").trim() || "Untitled";
+  const fileName = name.includes(".") ? name : `${name}.${ext}`;
   return save({
     title: "Save as",
-    defaultPath: current ?? (name.includes(".") ? name : `${name}.${ext}`),
+    defaultPath: current ?? (folder ? `${folder.replace(/\/$/, "")}/${fileName}` : fileName),
     filters: [
       { name: "Code and text", extensions: [ext] },
       { name: "All files", extensions: ["*"] },

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { BackupSettings } from "./BackupSettings";
+import { EditorSettings } from "./EditorSettings";
+import { ShortcutList } from "./ShortcutList";
 import { applyTheme, loadTheme, type Theme } from "../../services/theme";
 
 const options: [Theme, string][] = [
@@ -30,14 +32,9 @@ export function SettingsView() {
           </label>
         ))}
       </fieldset>
+      <EditorSettings />
       <BackupSettings />
-      <h2>Keyboard shortcuts</h2>
-      <p>⌘N New note</p>
-      <p>⌘W Close tab</p>
-      <p>⌘F Search notes (find and replace while editing a code file)</p>
-      <p>⌘G Next match, ⇧⌘G previous match (code files)</p>
-      <p>⌥G Go to line (code files)</p>
-      <p>⌘B Show or hide sidebar</p>
+      <ShortcutList />
     </div>
   );
 }

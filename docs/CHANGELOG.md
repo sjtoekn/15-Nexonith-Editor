@@ -19,6 +19,7 @@ The project is in early development. This changelog records verified repository 
 - Export a note as Markdown, HTML or plain text from the Export button (save dialog; images are embedded). Adds the Tauri dialog and fs plugins, limited to `dialog:allow-save` and `fs:allow-write-text-file` for the chosen file.
 - Markdown support: pasting Markdown text converts it to rich text, and notes can be exported as Markdown.
 - Undo and Redo buttons in the formatting bar (⌘Z and ⇧⌘Z still work).
+- Settings: text size, line spacing and note font, code indentation and word wrap, and a starting folder for "Save as". Shortcuts ⌘, and ⌘= ⌘− ⌘0, with a full shortcut list.
 - Backups: one automatic backup a day (last 7 kept), "Back up now" to any file, and restore from Settings. Restore never overwrites or deletes a note.
 - A linked code file shows after a restart that it has changes not saved to the file.
 - The "Reload" button on the error screen writes pending changes first.

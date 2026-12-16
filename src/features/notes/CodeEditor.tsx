@@ -52,8 +52,8 @@ const theme = EditorView.theme({
   "&.cm-focused": { outline: "none" },
   ".cm-scroller": {
     fontFamily: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace',
-    fontSize: "13px",
-    lineHeight: "1.55",
+    fontSize: "var(--editor-size)",
+    lineHeight: "var(--editor-line)",
   },
   ".cm-content": { caretColor: "var(--ink)" },
   ".cm-cursor": { borderLeftColor: "var(--ink)" },
