@@ -1,5 +1,5 @@
 import Database from "@tauri-apps/plugin-sql";
-import type { Note } from "../features/notes/types";
+import type { Folder, Note } from "../features/notes/types";
 
 export type SaveState = "saved" | "saving" | "error";
 
@@ -21,12 +21,14 @@ type Row = {
   pinned: number;
   favorite: number;
   deletedAt: number | null;
+  folderId: string | null;
 };
 
 // Loads every note, including those in the Trash.
 export async function loadNotes(): Promise<Note[]> {
   const rows = await (await db()).select<Row[]>(
-    `SELECT id, title, body, updated_at AS updatedAt, pinned, favorite, deleted_at AS deletedAt
+    `SELECT id, title, body, updated_at AS updatedAt, pinned, favorite, deleted_at AS deletedAt,
+            folder_id AS folderId
      FROM notes ORDER BY created_at DESC`,
   );
   return rows.map((row) => ({
@@ -68,12 +70,13 @@ async function write(id: string, note: Note | null) {
     return;
   }
   await database.execute(
-    `INSERT INTO notes (id, title, body, pinned, favorite, created_at, updated_at, deleted_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $6, $7)
+    `INSERT INTO notes (id, title, body, pinned, favorite, created_at, updated_at, deleted_at, folder_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $6, $7, $8)
      ON CONFLICT(id) DO UPDATE SET
        title = excluded.title, body = excluded.body,
        pinned = excluded.pinned, favorite = excluded.favorite,
-       updated_at = excluded.updated_at, deleted_at = excluded.deleted_at`,
+       updated_at = excluded.updated_at, deleted_at = excluded.deleted_at,
+       folder_id = excluded.folder_id`,
     [
       id,
       note.title,
@@ -82,6 +85,7 @@ async function write(id: string, note: Note | null) {
       note.favorite ? 1 : 0,
       note.updatedAt,
       note.deletedAt,
+      note.folderId,
     ],
   );
 }
@@ -104,4 +108,44 @@ async function flush() {
   } finally {
     running = false;
   }
+}
+
+export async function loadFolders() {
+  return (await db()).select<Folder[]>(
+    "SELECT id, name FROM folders ORDER BY created_at, id",
+  );
+}
+
+// Folder changes are rare, so they run one after another in their own queue.
+let folderQueue: Promise<void> = Promise.resolve();
+
+function queueFolderJob(job: (database: Database) => Promise<unknown>) {
+  folderQueue = folderQueue.then(async () => {
+    listener("saving");
+    try {
+      await job(await db());
+      listener("saved");
+    } catch (error) {
+      console.error("Could not save folders:", error);
+      listener("error");
+    }
+  });
+}
+
+export function queueFolderSave(folder: Folder) {
+  queueFolderJob((database) =>
+    database.execute(
+      `INSERT INTO folders (id, name, created_at) VALUES ($1, $2, $3)
+       ON CONFLICT(id) DO UPDATE SET name = excluded.name`,
+      [folder.id, folder.name, Date.now()],
+    ),
+  );
+}
+
+// Deleting a folder keeps its notes: they simply lose their folder.
+export function queueFolderDelete(id: string) {
+  queueFolderJob(async (database) => {
+    await database.execute("UPDATE notes SET folder_id = NULL WHERE folder_id = $1", [id]);
+    await database.execute("DELETE FROM folders WHERE id = $1", [id]);
+  });
 }

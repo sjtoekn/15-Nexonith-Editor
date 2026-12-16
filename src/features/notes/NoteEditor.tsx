@@ -1,10 +1,11 @@
 import { useState } from "react";
 import type { SaveState } from "../../services/notesDb";
-import type { Note } from "./types";
+import type { Folder, Note } from "./types";
 
 type Props = {
   tabs: Note[];
   note: Note;
+  folders: Folder[];
   saveState: SaveState;
   onSelect: (id: string) => void;
   onClose: (id: string) => void;
@@ -24,6 +25,7 @@ const saveText: Record<SaveState, string> = {
 export function NoteEditor({
   tabs,
   note,
+  folders,
   saveState,
   onSelect,
   onClose,
@@ -90,6 +92,18 @@ export function NoteEditor({
             >
               {note.favorite ? "Unfavorite" : "Favorite"}
             </button>
+            <select
+              aria-label="Folder"
+              value={folders.some((f) => f.id === note.folderId) ? (note.folderId ?? "") : ""}
+              onChange={(e) => onChange(note.id, { folderId: e.target.value || null })}
+            >
+              <option value="">No folder</option>
+              {folders.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.name || "Untitled folder"}
+                </option>
+              ))}
+            </select>
             <button type="button" onClick={() => onTrash(note.id)}>
               Move to Trash
             </button>

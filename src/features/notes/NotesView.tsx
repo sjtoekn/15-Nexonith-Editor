@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { sections, type SectionId } from "../../app/sections";
 import {
+  loadFolders,
   loadNotes,
   onSaveState,
   queueDelete,
+  queueFolderDelete,
+  queueFolderSave,
   queueSave,
   saveNow,
   type SaveState,
 } from "../../services/notesDb";
 import { NoteEditor } from "./NoteEditor";
-import type { Note } from "./types";
+import type { Folder, Note } from "./types";
 
 type Props = { section: SectionId; onShowAll: () => void };
 
@@ -21,14 +24,19 @@ export function NotesView({ section, onShowAll }: Props) {
   const [openIds, setOpenIds] = useState<string[]>([]);
   const [query, setQuery] = useState("");
   const [confirmEmpty, setConfirmEmpty] = useState(false);
+  const [folders, setFolders] = useState<Folder[]>([]);
+  // A folder id, or "none" for notes that are not in any folder.
+  const [folderView, setFolderView] = useState<string>("none");
+  const [confirmFolder, setConfirmFolder] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const empty = sections.find((s) => s.id === section)!.empty;
 
   useEffect(() => {
     onSaveState(setSaveState);
-    loadNotes()
-      .then((saved) => {
+    Promise.all([loadNotes(), loadFolders()])
+      .then(([saved, savedFolders]) => {
         setNotes(saved);
+        setFolders(savedFolders);
         setLoadState("ready");
       })
       .catch((error) => {
@@ -39,11 +47,23 @@ export function NotesView({ section, onShowAll }: Props) {
 
   const inTrash = section === "trash";
   const text = query.trim().toLowerCase();
+  const folderIds = new Set(folders.map((f) => f.id));
+  const currentFolder = folders.find((f) => f.id === folderView);
+  const inFolder = (n: Note) =>
+    currentFolder
+      ? n.folderId === currentFolder.id
+      : n.folderId === null || !folderIds.has(n.folderId);
   const inSection = (n: Note) =>
     inTrash
       ? n.deletedAt !== null
       : n.deletedAt === null &&
-        (section === "favorites" ? n.favorite : section === "pinned" ? n.pinned : true);
+        (section === "favorites"
+          ? n.favorite
+          : section === "pinned"
+            ? n.pinned
+            : section === "folders"
+              ? inFolder(n)
+              : true);
   const matches = notes
     .filter(inSection)
     .filter((n) => `${n.title}\n${n.body}`.toLowerCase().includes(text));
@@ -88,6 +108,28 @@ export function NotesView({ section, onShowAll }: Props) {
     setConfirmEmpty(false);
   }
 
+  function createFolder() {
+    const folder = { id: crypto.randomUUID(), name: "New folder" };
+    setFolders((list) => [...list, folder]);
+    setFolderView(folder.id);
+    queueFolderSave(folder);
+  }
+
+  function renameFolder(id: string, name: string) {
+    setFolders((list) => list.map((f) => (f.id === id ? { ...f, name } : f)));
+    queueFolderSave({ id, name });
+  }
+
+  function deleteFolder(id: string) {
+    const moved = notes.filter((n) => n.folderId === id);
+    setNotes((list) => list.map((n) => (n.folderId === id ? { ...n, folderId: null } : n)));
+    setFolders((list) => list.filter((f) => f.id !== id));
+    setFolderView("none");
+    setConfirmFolder(false);
+    for (const n of moved) queueSave({ ...n, folderId: null });
+    queueFolderDelete(id);
+  }
+
   function create() {
     if (loadState !== "ready") return;
     const note: Note = {
@@ -98,12 +140,13 @@ export function NotesView({ section, onShowAll }: Props) {
       pinned: false,
       favorite: false,
       deletedAt: null,
+      folderId: section === "folders" && currentFolder ? currentFolder.id : null,
     };
     setNotes((list) => [note, ...list]);
     queueSave(note);
     open(note.id);
     setQuery("");
-    onShowAll();
+    if (section !== "folders") onShowAll();
   }
 
   function update(id: string, change: Partial<Note>) {
@@ -116,7 +159,7 @@ export function NotesView({ section, onShowAll }: Props) {
     queueSave(next);
   }
 
-  const browsing = section !== "folders" && section !== "settings";
+  const browsing = section !== "settings";
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -155,6 +198,47 @@ export function NotesView({ section, onShowAll }: Props) {
   return (
     <div className="browser">
       <div className="list">
+        {section === "folders" && (
+          <div className="folder-bar">
+            <div className="folder-tabs" role="tablist" aria-label="Folders">
+              {[{ id: "none", name: "No folder" }, ...folders].map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={f.id === folderView || (f.id === "none" && !currentFolder)}
+                  onClick={() => {
+                    setFolderView(f.id);
+                    setConfirmFolder(false);
+                  }}
+                >
+                  {f.name || "Untitled folder"}
+                </button>
+              ))}
+              <button type="button" onClick={createFolder}>
+                + Folder
+              </button>
+            </div>
+            {currentFolder && (
+              <div className="folder-edit">
+                <input
+                  aria-label="Folder name"
+                  value={currentFolder.name}
+                  onChange={(e) => renameFolder(currentFolder.id, e.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    confirmFolder ? deleteFolder(currentFolder.id) : setConfirmFolder(true)
+                  }
+                  onBlur={() => setConfirmFolder(false)}
+                >
+                  {confirmFolder ? "Click again" : "Delete folder"}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
         <div className="list-tools">
           <input
             ref={searchRef}
@@ -207,6 +291,7 @@ export function NotesView({ section, onShowAll }: Props) {
         <NoteEditor
           tabs={tabs}
           note={selected}
+          folders={folders}
           saveState={saveState}
           onSelect={setSelectedId}
           onClose={close}

@@ -20,8 +20,8 @@
 
 ## පියවර 3: Simple Notes
 
-- [ ] 10. Note create, edit, rename, delete
-- [ ] 11. Folders, pin, favorite, recent
+- [x] 10. Note create, edit, rename, delete
+- [x] 11. Folders, pin, favorite, recent
 - [x] 12. Autosave සහ manual Save (⌘S)
 - [x] 13. Search, Trash සහ restore
 

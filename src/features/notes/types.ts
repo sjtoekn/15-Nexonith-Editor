@@ -6,4 +6,7 @@ export type Note = {
   pinned: boolean;
   favorite: boolean;
   deletedAt: number | null;
+  folderId: string | null;
 };
+
+export type Folder = { id: string; name: string };

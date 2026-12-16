@@ -7,6 +7,7 @@ The project is in early development. This changelog records verified repository 
 ## [Unreleased]
 
 ### Added
+- Folders: create, rename, delete, and move notes between folders (migration 002). Deleting a folder keeps its notes.
 - Trash with restore, delete forever and Empty Trash; deleting a note now moves it to Trash.
 - Pin and Favorite for notes (stored in SQLite), with Pinned and Favorites sections.
 - ⌘S manual save (also retries after a failed save).

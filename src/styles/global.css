@@ -324,3 +324,26 @@ button.primary:hover {
   margin: 0;
   accent-color: var(--accent);
 }
+
+.folder-bar {
+  display: grid;
+  gap: 8px;
+  padding: 10px 10px 0;
+}
+
+.folder-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.folder-tabs button[aria-selected="true"] {
+  background: var(--side);
+  font-weight: 600;
+}
+
+.folder-edit {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+}
