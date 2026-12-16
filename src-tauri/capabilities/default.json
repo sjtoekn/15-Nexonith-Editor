@@ -17,6 +17,13 @@
     "fs:allow-write-text-file",
     "fs:allow-exists",
     "fs:allow-read-dir",
-    "fs:allow-stat"
+    "fs:allow-stat",
+    "fs:allow-mkdir",
+    "fs:allow-rename",
+    "fs:allow-remove",
+    {
+      "identifier": "fs:scope",
+      "allow": ["$APPDATA/backups", "$APPDATA/backups/**"]
+    }
   ]
 }

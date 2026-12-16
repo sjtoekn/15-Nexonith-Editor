@@ -23,6 +23,7 @@ import {
   showInFolder,
   writeFile,
 } from "../../services/files";
+import { autoBackup, RESTORED_EVENT } from "../../services/backup";
 import { IMPORT_EXTENSIONS, importContent } from "./importNote";
 import { FolderTree } from "./FolderTree";
 import { NoteEditor } from "./NoteEditor";
@@ -62,17 +63,36 @@ export function NotesView({ section, onShowAll }: Props) {
 
   useEffect(() => {
     onSaveState(setSaveState);
-    Promise.all([loadNotes(), loadFolders()])
-      .then(([saved, savedFolders]) => {
+    const load = () =>
+      Promise.all([loadNotes(), loadFolders()]).then(([saved, savedFolders]) => {
         setNotes(saved);
         setFolders(savedFolders);
         setLoadState("ready");
-      })
-      .catch((error) => {
-        console.error("Could not load notes:", error);
-        setLoadState("error");
       });
+    load().catch((error) => {
+      console.error("Could not load notes:", error);
+      setLoadState("error");
+    });
+    const reload = () => {
+      load().catch((error) => console.error("Could not reload notes:", error));
+    };
+    window.addEventListener(RESTORED_EVENT, reload);
+    return () => window.removeEventListener(RESTORED_EVENT, reload);
   }, []);
+
+  // One backup a day, checked at start and then hourly while the app stays open.
+  useEffect(() => {
+    if (loadState !== "ready") return;
+    const backUp = () => {
+      autoBackup().catch((error) => {
+        console.error("Automatic backup failed:", error);
+        setNotice("The automatic backup failed. Make one by hand in Settings.");
+      });
+    };
+    backUp();
+    const timer = setInterval(backUp, 60 * 60 * 1000);
+    return () => clearInterval(timer);
+  }, [loadState]);
 
   const inTrash = section === "trash";
   const text = query.trim().toLowerCase();
@@ -614,9 +634,14 @@ export function NotesView({ section, onShowAll }: Props) {
           onClose={close}
           onChange={update}
           fileDirty={
-            selected.filePath && selected.id in diskText
-              ? diskText[selected.id] !== selected.body
-              : null
+            !selected.filePath
+              ? null
+              : selected.id in diskText
+                ? diskText[selected.id] !== selected.body
+                : // After a restart, compare with the fingerprint of the last file save.
+                  selected.diskHash === null
+                  ? null
+                  : selected.diskHash !== hashText(selected.body)
           }
           onSaveAs={(id) => void saveAs(id)}
           onReveal={(id) => void reveal(id)}

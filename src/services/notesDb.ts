@@ -217,3 +217,36 @@ export function queueFolderDelete(id: string) {
     await database.execute("DELETE FROM folders WHERE id = $1", [id]);
   });
 }
+
+// Everything that goes into a backup.
+export async function loadBackupData() {
+  const database = await db();
+  const images = await database.select<{ id: string; data: string; createdAt: number }[]>(
+    "SELECT id, data, created_at AS createdAt FROM images",
+  );
+  return { notes: await loadNotes(), folders: await loadFolders(), images };
+}
+
+// Adds restored items. Pictures and folders go first, so that a note never
+// points at something missing if this stops half way. Running it again is safe.
+export async function addRestored(added: {
+  notes: Note[];
+  folders: Folder[];
+  images: { id: string; data: string; createdAt: number }[];
+}) {
+  const database = await db();
+  for (const image of added.images) {
+    await database.execute(
+      "INSERT OR IGNORE INTO images (id, data, created_at) VALUES ($1, $2, $3)",
+      [image.id, image.data, image.createdAt],
+    );
+    imageCache.delete(image.id);
+  }
+  for (const folder of added.folders) {
+    await database.execute(
+      "INSERT OR IGNORE INTO folders (id, name, created_at) VALUES ($1, $2, $3)",
+      [folder.id, folder.name, Date.now()],
+    );
+  }
+  for (const note of added.notes) await write(note.id, note);
+}

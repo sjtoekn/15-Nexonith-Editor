@@ -348,6 +348,26 @@ button.primary:hover {
   accent-color: var(--accent);
 }
 
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.backup-list {
+  list-style: none;
+  padding: 0;
+  max-width: 260px;
+}
+
+.backup-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 4px 0;
+}
+
 .folder-bar {
   display: grid;
   gap: 8px;

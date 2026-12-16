@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BackupSettings } from "./BackupSettings";
 import { applyTheme, loadTheme, type Theme } from "../../services/theme";
 
 const options: [Theme, string][] = [
@@ -29,6 +30,7 @@ export function SettingsView() {
           </label>
         ))}
       </fieldset>
+      <BackupSettings />
       <h2>Keyboard shortcuts</h2>
       <p>⌘N New note</p>
       <p>⌘W Close tab</p>

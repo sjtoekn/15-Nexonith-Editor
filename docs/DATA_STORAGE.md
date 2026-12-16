@@ -23,3 +23,20 @@ note's HTML only holds `<img data-image-id="...">`. An image is written before t
 note refers to it. Images are not removed when a note or a picture inside it is
 deleted yet, so the database can keep unused images until a cleanup is added.
 Pictures pasted from the web (an `<img>` without an id) are ignored.
+
+## Backups and recovery
+
+Changes reach SQLite as you type, so notes are still there after a crash; at most
+the change being written at that moment can be lost.
+
+Once a day the app writes `backups/auto-YYYY-MM-DD.json` next to the database
+and keeps the last 7. Settings can also save a backup to any file and restore one.
+A backup holds notes (including Trash), folders and pictures, not linked files on
+disk or app settings. It is not encrypted.
+
+Restore only adds. A note with the same id but different content is added as a
+copy titled "(restored)".
+
+If the database cannot be opened: quit the app, move `nexonith.db` (and any
+`nexonith.db-*` files) out of the folder, start the app, then restore the newest
+file from `backups/` in Settings.
