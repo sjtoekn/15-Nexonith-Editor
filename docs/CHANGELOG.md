@@ -7,6 +7,7 @@ The project is in early development. This changelog records verified repository 
 ## [Unreleased]
 
 ### Added
+- App shell with a resizable, collapsible sidebar (⌘B) and empty states.
 - React error boundary and `docs/CONVENTIONS.md`.
 
 ### Security

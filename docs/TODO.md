@@ -13,7 +13,7 @@
 
 ## පියවර 2: UI
 
-- [ ] 6. App shell, sidebar සහ resizable layout
+- [x] 6. App shell, sidebar සහ resizable layout
 - [ ] 7. Document/folder browser
 - [ ] 8. Editor area, tabs, toolbar සහ save status
 - [ ] 9. Light/dark theme, empty states, keyboard navigation

@@ -25,7 +25,8 @@ Rust application
 Verified current files include:
 
 - `src/main.tsx` — React application entry point.
-- `src/app/App.tsx` — placeholder application screen.
+- `src/app/App.tsx` — application root.
+- `src/components/layout/` — app shell and sidebar.
 - `src/app/ErrorBoundary.tsx` — fallback for rendering errors.
 - `src/styles/global.css` — global styles.
 - `src-tauri/src/lib.rs` — Rust/Tauri library entry point.

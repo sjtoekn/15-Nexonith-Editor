@@ -1,26 +1,132 @@
 :root {
-  font-family: Inter, -apple-system, Helvetica, Arial, sans-serif;
-  color: #0f172a;
-  background: #f8fafc;
+  --paper: #ffffff;
+  --side: #eef0f6;
+  --ink: #1b1e2b;
+  --muted: #5d6376;
+  --line: #dadde8;
+  --accent: #4f46e5;
+  --on-accent: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--paper);
   color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #16181f;
+    --side: #1e212b;
+    --ink: #e6e8f0;
+    --muted: #9aa0b4;
+    --line: #313544;
+    --accent: #8b85ff;
+    --on-accent: #111322;
+  }
 }
 
 body {
   margin: 0;
 }
 
-.welcome {
-  min-height: 100vh;
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--line);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.shell {
+  display: grid;
+  grid-template-rows: 100%;
+  height: 100vh;
+}
+
+.sidebar {
+  background: var(--side);
+  padding: 12px 8px;
+  overflow: auto;
+  user-select: none;
+}
+
+.sidebar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-left: 10px;
+  margin-bottom: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sidebar-head button {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.nav-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 6px 10px;
+}
+
+.nav-item[aria-current="page"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.resizer {
+  cursor: col-resize;
+  background: var(--side);
+  border-right: 1px solid var(--line);
+  touch-action: none;
+}
+
+.resizer:hover {
+  border-right: 2px solid var(--accent);
+}
+
+.workspace {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+}
+
+.workspace header {
+  display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 12px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+h1 {
+  font-size: 18px;
+  margin: 0;
+}
+
+.empty {
+  margin: auto;
+  padding: 24px;
+  color: var(--muted);
   text-align: center;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color: #e2e8f0;
-    background: #0f172a;
-  }
+.welcome {
+  padding: 48px 24px;
+  text-align: center;
 }
