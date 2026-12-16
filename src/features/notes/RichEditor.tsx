@@ -1,6 +1,7 @@
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import type { Editor } from "@tiptap/react";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
+import { TableKit } from "@tiptap/extension-table";
 import StarterKit from "@tiptap/starter-kit";
 import { useEffect, useRef, useState } from "react";
 import type { Note } from "./types";
@@ -43,6 +44,8 @@ export function RichEditor({ note, readOnly, onChange }: Props) {
       }),
       TaskList,
       TaskItem.configure({ nested: true }),
+      // Column resizing is left out: it needs inline widths that are not saved cleanly.
+      TableKit.configure({ table: { resizable: false } }),
     ],
     content: note.html ?? textToHtml(note.body),
     editable: !readOnly,
@@ -65,7 +68,9 @@ export function RichEditor({ note, readOnly, onChange }: Props) {
     onUpdate: ({ editor: current }) =>
       latest.current({
         // Checklist items add blank lines at the edges; keep previews tidy.
-        body: current.getText({ blockSeparator: "\n" }).replace(/^\n+|\n+$/g, ""),
+        body: current
+          .getText({ blockSeparator: "\n" })
+          .replace(/^\n+|\n+$/g, ""),
         html: current.getHTML(),
       }),
   });
@@ -99,6 +104,7 @@ function FormatBar({ editor }: { editor: Editor }) {
       codeBlock: e.isActive("codeBlock"),
       tasks: e.isActive("taskList"),
       link: e.isActive("link"),
+      table: e.isActive("table"),
     }),
   });
   const [linkOpen, setLinkOpen] = useState(false);
@@ -117,6 +123,17 @@ function FormatBar({ editor }: { editor: Editor }) {
     ["Numbers", active.numbers, () => run().toggleOrderedList().run()],
     ["Quote", active.quote, () => run().toggleBlockquote().run()],
     ["Code block", active.codeBlock, () => run().toggleCodeBlock().run()],
+  ];
+
+  const tableItems: [string, () => void][] = [
+    ["Row above", () => run().addRowBefore().run()],
+    ["Row below", () => run().addRowAfter().run()],
+    ["Delete row", () => run().deleteRow().run()],
+    ["Column left", () => run().addColumnBefore().run()],
+    ["Column right", () => run().addColumnAfter().run()],
+    ["Delete column", () => run().deleteColumn().run()],
+    ["Header row", () => run().toggleHeaderRow().run()],
+    ["Delete table", () => run().deleteTable().run()],
   ];
 
   function openLink() {
@@ -161,6 +178,15 @@ function FormatBar({ editor }: { editor: Editor }) {
         ))}
         <button
           type="button"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() =>
+            run().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()
+          }
+        >
+          Table
+        </button>
+        <button
+          type="button"
           aria-pressed={active.link}
           onMouseDown={(e) => e.preventDefault()}
           onClick={openLink}
@@ -168,6 +194,20 @@ function FormatBar({ editor }: { editor: Editor }) {
           Link
         </button>
       </div>
+      {active.table && (
+        <div className="format-bar" role="toolbar" aria-label="Table">
+          {tableItems.map(([label, action]) => (
+            <button
+              key={label}
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={action}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       {linkOpen && (
         <div className="link-edit">
           <input

@@ -7,6 +7,7 @@ The project is in early development. This changelog records verified repository 
 ## [Unreleased]
 
 ### Added
+- Tables in notes: insert a 3x3 table, add or delete rows and columns, toggle the header row, delete the table.
 - Checklists (clickable checkboxes, nested) and links in notes. Links are edited with the Link button and are not opened on click yet; only http, https and mailto addresses are accepted.
 - Rich-text note editor (TipTap) with a formatting toolbar: bold, italic, strike, code, headings, lists, quote and code block. Existing plain-text notes open unchanged and are converted only when edited.
 - Folders: create, rename, delete, and move notes between folders (migration 002). Deleting a folder keeps its notes.

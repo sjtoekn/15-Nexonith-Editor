@@ -466,3 +466,37 @@ button.primary:hover {
 .rich ul[data-type="taskList"] ul[data-type="taskList"] {
   margin: 0;
 }
+
+.rich input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+
+.rich table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  margin: 0 0 0.8em;
+}
+
+.rich th,
+.rich td {
+  min-width: 3em;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.rich th {
+  background: var(--side);
+  font-weight: 600;
+  text-align: left;
+}
+
+.rich td > p,
+.rich th > p {
+  margin: 0;
+}
+
+.rich .selectedCell {
+  background: var(--side);
+}
