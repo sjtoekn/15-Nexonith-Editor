@@ -94,13 +94,14 @@ Check the build output for the actual generated bundle location.
 ├── docs/
 │   ├── DEVELOPMENT_PLAN.md
 │   ├── ARCHITECTURE.md
-│   └── CHANGELOG.md
+│   ├── CHANGELOG.md
+│   ├── CONVENTIONS.md
+│   └── TODO.md
 ├── public/
 ├── src/
-│   ├── App.tsx
-│   ├── App.css
-│   ├── main.tsx
-│   └── assets/
+│   ├── app/
+│   ├── styles/
+│   └── main.tsx
 ├── src-tauri/
 │   ├── capabilities/
 │   ├── src/

@@ -6,7 +6,14 @@ The project is in early development. This changelog records verified repository 
 
 ## [Unreleased]
 
+### Added
+- React error boundary and `docs/CONVENTIONS.md`.
+
+### Security
+- Set a restrictive Content Security Policy and removed the unused opener plugin.
+
 ### Changed
+- Moved the app component and styles into `src/app/` and `src/styles/`.
 - Renamed remaining Universal Editor references to Nexonith Editor.
 - Replaced the starter screen, title and favicon.
 

@@ -25,8 +25,9 @@ Rust application
 Verified current files include:
 
 - `src/main.tsx` — React application entry point.
-- `src/App.tsx` — placeholder application screen.
-- `src/App.css` — placeholder screen styles.
+- `src/app/App.tsx` — placeholder application screen.
+- `src/app/ErrorBoundary.tsx` — fallback for rendering errors.
+- `src/styles/global.css` — global styles.
 - `src-tauri/src/lib.rs` — Rust/Tauri library entry point.
 - `src-tauri/src/main.rs` — native application entry point.
 - `src-tauri/tauri.conf.json` — Tauri application configuration.
