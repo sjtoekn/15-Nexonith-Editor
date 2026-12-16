@@ -1,0 +1,60 @@
+# Nexonith Editor — ඉතිරි වැඩ ලිස්ට් එක
+
+**දිනය:** 2026-12-16
+**දැනට තත්ත්වය:** Tauri + React starter screen එක විතරයි. Editor features තවම හදලා නැහැ. `npm run build` සාර්ථකයි; Rust/Tauri build එක මේ පරීක්ෂාවේදී run කළේ නැහැ.
+
+## පියවර 1: පදනම
+
+- [ ] 1. `Universal Editor` කියන පරණ නම් අයින් කරන්න (`Cargo.toml` හි `universal_editor_lib`, `main.rs`, docs)
+- [ ] 2. `index.html` title එක "Nexonith Editor" කර favicon එක වෙනස් කරන්න
+- [ ] 3. Starter screen, logos සහ `greet` command එක අයින් කරන්න
+- [ ] 4. `csp: null` වෙනුවට ආරක්ෂිත CSP එකක් දමා Tauri permissions බලන්න
+- [ ] 5. Folder structure, code conventions සහ error handling හදන්න
+
+## පියවර 2: UI
+
+- [ ] 6. App shell, sidebar සහ resizable layout
+- [ ] 7. Document/folder browser
+- [ ] 8. Editor area, tabs, toolbar සහ save status
+- [ ] 9. Light/dark theme, empty states, keyboard navigation
+
+## පියවර 3: Simple Notes
+
+- [ ] 10. Note create, edit, rename, delete
+- [ ] 11. Folders, pin, favorite, recent
+- [ ] 12. Autosave සහ manual Save
+- [ ] 13. Search, Trash සහ restore
+
+## පියවර 4: Advanced Notes
+
+- [ ] 14. Rich-text editor (TipTap) සහ formatting toolbar
+- [ ] 15. Lists, checklists, links, tables, images
+- [ ] 16. Markdown support, undo/redo, export
+
+## පියවර 5: Code Editor
+
+- [ ] 17. CodeMirror 6, syntax highlighting, line numbers
+- [ ] 18. Multiple tabs, find/replace, indentation, word wrap
+- [ ] 19. Unsaved-change warning සහ ලොකු files test කිරීම
+
+## පියවර 6: Database සහ files
+
+- [ ] 20. SQLite, schema සහ migrations
+- [ ] 21. Open, Save, Save As, file/folder operations
+- [ ] 22. Import/export, permissions, file conflicts
+
+## පියවර 7: ස්ථාවරත්වය
+
+- [ ] 23. Crash recovery, backup සහ restore
+- [ ] 24. Settings සහ keyboard shortcuts
+- [ ] 25. Accessibility, performance, security, data-integrity tests
+
+## පියවර 8: Release
+
+- [ ] 26. macOS app සහ DMG build කර install/upgrade test කරන්න
+- [ ] 27. User guide ලියා License එකක් තෝරන්න
+- [ ] 28. Windows/Linux සැලසුම් කරන්න
+
+---
+
+**යෝජිත අනුපිළිවෙළ:** Item 20 (SQLite) පියවර 3ට කලින් කරන්න. නැත්නම් Simple Notes හි save කොටස දෙපාරක් ලියන්න වෙනවා.
