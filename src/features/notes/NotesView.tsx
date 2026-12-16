@@ -11,6 +11,14 @@ import {
   saveNow,
   type SaveState,
 } from "../../services/notesDb";
+import {
+  baseName,
+  languageForFile,
+  pickFiles,
+  pickSavePath,
+  showInFolder,
+  writeFile,
+} from "../../services/files";
 import { NoteEditor } from "./NoteEditor";
 import type { Folder, Note } from "./types";
 
@@ -34,6 +42,13 @@ export function NotesView({ section, onShowAll }: Props) {
   const [folderView, setFolderView] = useState<string>("none");
   const [confirmFolder, setConfirmFolder] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
+  // Message about a file operation that did not work or needs attention.
+  const [notice, setNotice] = useState<string | null>(null);
+  // The text last read from or written to each linked file, to tell when the editor copy differs.
+  const [diskText, setDiskText] = useState<Record<string, string>>({});
+  // Latest notes, for code that runs after a dialog has closed.
+  const notesRef = useRef<Note[]>([]);
+  notesRef.current = notes;
   const empty = sections.find((s) => s.id === section)!.empty;
 
   useEffect(() => {
@@ -157,6 +172,7 @@ export function NotesView({ section, onShowAll }: Props) {
       folderId: section === "folders" && currentFolder ? currentFolder.id : null,
       kind: section === "code" ? "code" : "note",
       language: "plain",
+      filePath: null,
     };
     setNotes((list) => [note, ...list]);
     queueSave(note);
@@ -166,7 +182,7 @@ export function NotesView({ section, onShowAll }: Props) {
   }
 
   function update(id: string, change: Partial<Note>) {
-    const current = notes.find((n) => n.id === id);
+    const current = notesRef.current.find((n) => n.id === id);
     if (!current) return;
     // Only real edits change "last updated"; pin, favorite and trash do not.
     const edited = "title" in change || "body" in change;
@@ -175,15 +191,137 @@ export function NotesView({ section, onShowAll }: Props) {
     queueSave(next);
   }
 
+  // Opens text files from disk as code files (a file that is already open just gets its tab).
+  async function openFiles() {
+    if (loadState !== "ready") return;
+    setNotice(null);
+    try {
+      const result = await pickFiles();
+      if (!result) return;
+      const messages: string[] = [];
+      if (result.failed.length) {
+        messages.push(`Could not open ${result.failed.join(", ")}: not a text file, or not readable.`);
+      }
+      const added: Note[] = [];
+      let lastId: string | null = null;
+      for (const file of result.files) {
+        const name = baseName(file.path);
+        const existing = notesRef.current.find(
+          (n) => n.filePath === file.path && n.deletedAt === null,
+        );
+        if (existing) {
+          lastId = existing.id;
+          if (existing.body !== file.text) {
+            messages.push(
+              `${name} is already open and differs from the file on disk. Saving (⌘S) writes the editor copy to the file.`,
+            );
+          } else {
+            setDiskText((d) => ({ ...d, [existing.id]: file.text }));
+          }
+          continue;
+        }
+        const note: Note = {
+          id: crypto.randomUUID(),
+          title: name,
+          body: file.text,
+          updatedAt: Date.now(),
+          pinned: false,
+          favorite: false,
+          deletedAt: null,
+          html: null,
+          folderId: null,
+          kind: "code",
+          language: languageForFile(name),
+          filePath: file.path,
+        };
+        added.push(note);
+        lastId = note.id;
+      }
+      if (added.length) {
+        setNotes((list) => [...added.reverse(), ...list]);
+        setDiskText((d) => ({ ...d, ...Object.fromEntries(added.map((n) => [n.id, n.body])) }));
+        for (const note of added) {
+          queueSave(note);
+          open(note.id);
+        }
+        setQuery("");
+      }
+      if (lastId) open(lastId);
+      if (messages.length) setNotice(messages.join(" "));
+    } catch (error) {
+      console.error("Could not open files:", error);
+      setNotice("Could not open the file.");
+    }
+  }
+
+  // Writes a linked code file to its file on disk.
+  async function saveToFile(id: string) {
+    const note = notesRef.current.find((n) => n.id === id);
+    if (!note || note.kind !== "code" || !note.filePath || note.deletedAt !== null) return;
+    try {
+      await writeFile(note.filePath, note.body);
+      setDiskText((d) => ({ ...d, [id]: note.body }));
+      setNotice(null);
+    } catch (error) {
+      console.error("Could not write file:", error);
+      setNotice(`Could not write ${baseName(note.filePath)}. Check that it is not read-only.`);
+    }
+  }
+
+  // Asks where to save, writes the file and links the code file to it.
+  async function saveAs(id: string) {
+    const note = notesRef.current.find((n) => n.id === id);
+    if (!note || note.kind !== "code" || note.deletedAt !== null) return;
+    setNotice(null);
+    try {
+      const path = await pickSavePath(note.title, note.language, note.filePath);
+      if (!path) return;
+      await writeFile(path, note.body);
+      setDiskText((d) => ({ ...d, [id]: note.body }));
+      const name = baseName(path);
+      update(id, {
+        filePath: path,
+        title: note.title.trim() ? note.title : name,
+        language: note.language === "plain" ? languageForFile(name) : note.language,
+      });
+    } catch (error) {
+      console.error("Could not save the file:", error);
+      setNotice("Could not save the file.");
+    }
+  }
+
+  async function reveal(id: string) {
+    const path = notesRef.current.find((n) => n.id === id)?.filePath;
+    if (!path) return;
+    try {
+      await showInFolder(path);
+    } catch (error) {
+      console.error("Could not show the file:", error);
+      setNotice("Could not show the file in Finder. It may have been moved or deleted.");
+    }
+  }
+
   const browsing = section !== "settings";
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (!event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
+      if (!event.metaKey || event.altKey || event.ctrlKey) return;
       const key = event.key.toLowerCase();
+      if (event.shiftKey) {
+        if (key === "s" && browsing && selected) {
+          event.preventDefault();
+          void saveAs(selected.id);
+        }
+        return;
+      }
       if (key === "s") {
         event.preventDefault();
         void saveNow();
+        if (browsing && selected) void saveToFile(selected.id);
+      } else if (key === "o") {
+        if (section !== "code") return;
+        event.preventDefault();
+        void openFiles();
       } else if (key === "n") {
         event.preventDefault();
         if (!inTrash) create();
@@ -278,11 +416,26 @@ export function NotesView({ section, onShowAll }: Props) {
               {confirmEmpty ? "Click again to confirm" : "Empty Trash"}
             </button>
           ) : (
-            <button type="button" className="primary" onClick={create}>
-              {section === "code" ? "New file" : "New note"}
-            </button>
+            <>
+              <button type="button" className="primary" onClick={create}>
+                {section === "code" ? "New file" : "New note"}
+              </button>
+              {section === "code" && (
+                <button type="button" onClick={() => void openFiles()} title="Open file (⌘O)">
+                  Open file…
+                </button>
+              )}
+            </>
           )}
         </div>
+        {notice && (
+          <p className="notice" role="alert">
+            {notice}{" "}
+            <button type="button" onClick={() => setNotice(null)}>
+              Dismiss
+            </button>
+          </p>
+        )}
         {matches.length === 0 ? (
           <p className="empty">{text ? "No notes match your search." : empty}</p>
         ) : (
@@ -324,6 +477,13 @@ export function NotesView({ section, onShowAll }: Props) {
           onSelect={setSelectedId}
           onClose={close}
           onChange={update}
+          fileDirty={
+            selected.filePath && selected.id in diskText
+              ? diskText[selected.id] !== selected.body
+              : null
+          }
+          onSaveAs={(id) => void saveAs(id)}
+          onReveal={(id) => void reveal(id)}
           trashed={selected.deletedAt !== null}
           onTrash={trash}
           onRestore={restore}

@@ -33,6 +33,12 @@ pub fn run() {
             sql: include_str!("../migrations/005_code_files.sql"),
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 6,
+            description: "add_file_path",
+            sql: include_str!("../migrations/006_file_path.sql"),
+            kind: MigrationKind::Up,
+        },
     ];
 
     tauri::Builder::default()

@@ -12,6 +12,8 @@ export type Note = {
   // "code" notes are edited in the code editor; their text is in `body`.
   kind: "note" | "code";
   language: string;
+  // The file on disk this code file is linked to, if any.
+  filePath: string | null;
 };
 
 export type Folder = { id: string; name: string };

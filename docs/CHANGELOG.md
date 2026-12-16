@@ -7,6 +7,7 @@ The project is in early development. This changelog records verified repository 
 ## [Unreleased]
 
 ### Added
+- Files on disk (code files): Open file… (⌘O in the Code section, several files at once), ⌘S also writes a linked file, Save as… (⇧⌘S) links a code file to a new file, and Show in Finder. The status bar says whether the editor copy is saved to the file. Language is picked from the file extension. Adds migration 006 (`file_path`) and the `dialog:allow-open` and `fs:allow-read-text-file` permissions. Opening a whole folder is not done yet.
 - Unsaved-change protection: closing the window first finishes writing pending changes, and if they still cannot be saved a "Quit anyway / Stay" warning appears (adds `core:window:allow-destroy` and `dialog:allow-ask`). ⌘S and closing now wait until the save has really finished.
 - Large notes and code files: the note list shows only the first 200 characters of each note, search skips work when the box is empty, and the word/line/character count updates without blocking typing.
 - Code editor: find and replace (⌘F inside a code file, ⌘G / ⇧⌘G next and previous match, ⌥G go to line), a Wrap toggle for long lines, and an indentation choice (2 spaces, 4 spaces or tabs). Wrap and indentation are remembered and apply to every code file. Adds the `@codemirror/search` package.

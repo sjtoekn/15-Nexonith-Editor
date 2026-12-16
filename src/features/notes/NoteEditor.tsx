@@ -1,4 +1,5 @@
 import { useDeferredValue, useState } from "react";
+import { baseName } from "../../services/files";
 import { setEditorPrefs, useEditorPrefs, type Indent } from "../../services/editorPrefs";
 import { CodeEditor } from "./CodeEditor";
 import { languages } from "./languages";
@@ -14,6 +15,10 @@ type Props = {
   onSelect: (id: string) => void;
   onClose: (id: string) => void;
   onChange: (id: string, change: Partial<Note>) => void;
+  // For a linked code file: whether the editor copy differs from the file on disk (null = unknown).
+  fileDirty: boolean | null;
+  onSaveAs: (id: string) => void;
+  onReveal: (id: string) => void;
   trashed: boolean;
   onTrash: (id: string) => void;
   onRestore: (id: string) => void;
@@ -34,6 +39,9 @@ export function NoteEditor({
   onSelect,
   onClose,
   onChange,
+  fileDirty,
+  onSaveAs,
+  onReveal,
   trashed,
   onTrash,
   onRestore,
@@ -112,6 +120,16 @@ export function NoteEditor({
             )}
             {isCode && (
               <>
+                {!trashed && (
+                  <button type="button" onClick={() => onSaveAs(note.id)} title="Save as… (⇧⌘S)">
+                    Save as…
+                  </button>
+                )}
+                {note.filePath && (
+                  <button type="button" onClick={() => onReveal(note.id)}>
+                    Show in Finder
+                  </button>
+                )}
                 <button
                   type="button"
                   aria-pressed={prefs.wrap}
@@ -176,7 +194,17 @@ export function NoteEditor({
         )}
       </div>
       <div className="status">
-        <span role="status">{saveText[saveState]}</span>
+        <span role="status">
+          {saveText[saveState]}
+          {isCode && note.filePath && (
+            <span title={note.filePath}>
+              {" · "}
+              {baseName(note.filePath)}
+              {fileDirty === true && " has changes not saved to the file (⌘S)"}
+              {fileDirty === false && " saved to file"}
+            </span>
+          )}
+        </span>
         <span>
           {isCode ? `${lines} ${lines === 1 ? "line" : "lines"}` : `${words} words`}, {counted.length} characters
         </span>
