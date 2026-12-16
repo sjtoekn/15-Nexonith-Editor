@@ -424,3 +424,45 @@ button.primary:hover {
   padding: 0;
   background: none;
 }
+
+.link-edit {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+}
+
+.rich a {
+  color: var(--accent, #8b86f5);
+  text-decoration: underline;
+  cursor: text;
+}
+
+.rich ul[data-type="taskList"] {
+  padding-left: 0;
+  list-style: none;
+}
+
+.rich ul[data-type="taskList"] li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.rich ul[data-type="taskList"] li > label {
+  flex: none;
+  padding-top: 0.2em;
+}
+
+.rich ul[data-type="taskList"] li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.rich ul[data-type="taskList"] li[data-checked="true"] > div {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.rich ul[data-type="taskList"] ul[data-type="taskList"] {
+  margin: 0;
+}

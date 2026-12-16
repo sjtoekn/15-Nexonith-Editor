@@ -28,7 +28,7 @@
 ## පියවර 4: Advanced Notes
 
 - [x] 14. Rich-text editor (TipTap) සහ formatting toolbar
-- [ ] 15. Lists, checklists, links, tables, images
+- [ ] 15. Lists, checklists, links, tables, images (lists, checklists, links done; tables and images remain)
 - [ ] 16. Markdown support, undo/redo, export
 
 ## පියවර 5: Code Editor
