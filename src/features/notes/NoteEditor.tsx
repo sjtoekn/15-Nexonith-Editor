@@ -9,7 +9,10 @@ type Props = {
   onSelect: (id: string) => void;
   onClose: (id: string) => void;
   onChange: (id: string, change: Partial<Note>) => void;
-  onDelete: (id: string) => void;
+  trashed: boolean;
+  onTrash: (id: string) => void;
+  onRestore: (id: string) => void;
+  onDeleteForever: (id: string) => void;
 };
 
 const saveText: Record<SaveState, string> = {
@@ -18,7 +21,18 @@ const saveText: Record<SaveState, string> = {
   error: "Not saved. Edit the note to try again.",
 };
 
-export function NoteEditor({ tabs, note, saveState, onSelect, onClose, onChange, onDelete }: Props) {
+export function NoteEditor({
+  tabs,
+  note,
+  saveState,
+  onSelect,
+  onClose,
+  onChange,
+  trashed,
+  onTrash,
+  onRestore,
+  onDeleteForever,
+}: Props) {
   const [wrap, setWrap] = useState(true);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const words = note.body.trim() ? note.body.trim().split(/\s+/).length : 0;
@@ -46,19 +60,47 @@ export function NoteEditor({ tabs, note, saveState, onSelect, onClose, onChange,
         <button type="button" aria-pressed={wrap} onClick={() => setWrap(!wrap)}>
           Word wrap: {wrap ? "on" : "off"}
         </button>
-        <button
-          type="button"
-          onClick={() => (confirming ? onDelete(note.id) : setConfirmId(note.id))}
-          onBlur={() => setConfirmId(null)}
-          onMouseLeave={() => setConfirmId(null)}
-        >
-          {confirming ? "Click again to delete" : "Delete"}
-        </button>
+        {trashed ? (
+          <>
+            <button type="button" onClick={() => onRestore(note.id)}>
+              Restore
+            </button>
+            <button
+              type="button"
+              onClick={() => (confirming ? onDeleteForever(note.id) : setConfirmId(note.id))}
+              onBlur={() => setConfirmId(null)}
+              onMouseLeave={() => setConfirmId(null)}
+            >
+              {confirming ? "Click again to delete forever" : "Delete forever"}
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              aria-pressed={note.pinned}
+              onClick={() => onChange(note.id, { pinned: !note.pinned })}
+            >
+              {note.pinned ? "Unpin" : "Pin"}
+            </button>
+            <button
+              type="button"
+              aria-pressed={note.favorite}
+              onClick={() => onChange(note.id, { favorite: !note.favorite })}
+            >
+              {note.favorite ? "Unfavorite" : "Favorite"}
+            </button>
+            <button type="button" onClick={() => onTrash(note.id)}>
+              Move to Trash
+            </button>
+          </>
+        )}
       </div>
       <div className="detail">
         <input
           className="title"
           aria-label="Note title"
+          readOnly={trashed}
           placeholder="Untitled"
           value={note.title}
           onChange={(e) => onChange(note.id, { title: e.target.value })}
@@ -66,6 +108,7 @@ export function NoteEditor({ tabs, note, saveState, onSelect, onClose, onChange,
         <textarea
           key={`${note.id}-${wrap}`}
           aria-label="Note content"
+          readOnly={trashed}
           placeholder="Start writing"
           wrap={wrap ? "soft" : "off"}
           value={note.body}

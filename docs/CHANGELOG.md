@@ -7,6 +7,9 @@ The project is in early development. This changelog records verified repository 
 ## [Unreleased]
 
 ### Added
+- Trash with restore, delete forever and Empty Trash; deleting a note now moves it to Trash.
+- Pin and Favorite for notes (stored in SQLite), with Pinned and Favorites sections.
+- ⌘S manual save (also retries after a failed save).
 - SQLite storage for notes with autosave.
 - Theme setting (System, Light, Dark) and ⌘N, ⌘W, ⌘F shortcuts.
 - Note tabs, toolbar (word wrap, delete) and status bar.

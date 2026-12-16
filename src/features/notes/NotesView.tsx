@@ -5,6 +5,7 @@ import {
   onSaveState,
   queueDelete,
   queueSave,
+  saveNow,
   type SaveState,
 } from "../../services/notesDb";
 import { NoteEditor } from "./NoteEditor";
@@ -19,6 +20,7 @@ export function NotesView({ section, onShowAll }: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [openIds, setOpenIds] = useState<string[]>([]);
   const [query, setQuery] = useState("");
+  const [confirmEmpty, setConfirmEmpty] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const empty = sections.find((s) => s.id === section)!.empty;
 
@@ -35,9 +37,19 @@ export function NotesView({ section, onShowAll }: Props) {
       });
   }, []);
 
+  const inTrash = section === "trash";
   const text = query.trim().toLowerCase();
-  const matches = notes.filter((n) => `${n.title}\n${n.body}`.toLowerCase().includes(text));
+  const inSection = (n: Note) =>
+    inTrash
+      ? n.deletedAt !== null
+      : n.deletedAt === null &&
+        (section === "favorites" ? n.favorite : section === "pinned" ? n.pinned : true);
+  const matches = notes
+    .filter(inSection)
+    .filter((n) => `${n.title}\n${n.body}`.toLowerCase().includes(text));
   if (section === "recent") matches.sort((a, b) => b.updatedAt - a.updatedAt);
+  else if (inTrash) matches.sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0));
+  else matches.sort((a, b) => Number(b.pinned) - Number(a.pinned)); // stable: keeps newest-first
   const selected = notes.find((n) => n.id === selectedId);
   const tabs = openIds.flatMap((id) => notes.find((n) => n.id === id) ?? []);
 
@@ -54,15 +66,39 @@ export function NotesView({ section, onShowAll }: Props) {
     }
   }
 
-  function remove(id: string) {
+  // Moves a note to the Trash (or back out of it).
+  function trash(id: string) {
+    close(id);
+    update(id, { deletedAt: Date.now() });
+  }
+
+  function restore(id: string) {
+    close(id);
+    update(id, { deletedAt: null });
+  }
+
+  function removeForever(id: string) {
     close(id);
     queueDelete(id);
     setNotes((list) => list.filter((n) => n.id !== id));
   }
 
+  function emptyTrash() {
+    for (const n of notes) if (n.deletedAt !== null) removeForever(n.id);
+    setConfirmEmpty(false);
+  }
+
   function create() {
     if (loadState !== "ready") return;
-    const note = { id: crypto.randomUUID(), title: "", body: "", updatedAt: Date.now() };
+    const note: Note = {
+      id: crypto.randomUUID(),
+      title: "",
+      body: "",
+      updatedAt: Date.now(),
+      pinned: false,
+      favorite: false,
+      deletedAt: null,
+    };
     setNotes((list) => [note, ...list]);
     queueSave(note);
     open(note.id);
@@ -73,20 +109,25 @@ export function NotesView({ section, onShowAll }: Props) {
   function update(id: string, change: Partial<Note>) {
     const current = notes.find((n) => n.id === id);
     if (!current) return;
-    const next = { ...current, ...change, updatedAt: Date.now() };
+    // Only real edits change "last updated"; pin, favorite and trash do not.
+    const edited = "title" in change || "body" in change;
+    const next = { ...current, ...change, updatedAt: edited ? Date.now() : current.updatedAt };
     setNotes((list) => list.map((n) => (n.id === id ? next : n)));
     queueSave(next);
   }
 
-  const browsing = section === "all" || section === "recent";
+  const browsing = section !== "folders" && section !== "settings";
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (!event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
       const key = event.key.toLowerCase();
-      if (key === "n") {
+      if (key === "s") {
         event.preventDefault();
-        create();
+        void saveNow();
+      } else if (key === "n") {
+        event.preventDefault();
+        if (!inTrash) create();
       } else if (key === "w" && browsing && selected) {
         event.preventDefault();
         close(selected.id);
@@ -123,12 +164,23 @@ export function NotesView({ section, onShowAll }: Props) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <button type="button" className="primary" onClick={create}>
-            New note
-          </button>
+          {inTrash ? (
+            <button
+              type="button"
+              disabled={matches.length === 0}
+              onClick={() => (confirmEmpty ? emptyTrash() : setConfirmEmpty(true))}
+              onBlur={() => setConfirmEmpty(false)}
+            >
+              {confirmEmpty ? "Click again to confirm" : "Empty Trash"}
+            </button>
+          ) : (
+            <button type="button" className="primary" onClick={create}>
+              New note
+            </button>
+          )}
         </div>
         {matches.length === 0 ? (
-          <p className="empty">{notes.length ? "No notes match your search." : empty}</p>
+          <p className="empty">{text ? "No notes match your search." : empty}</p>
         ) : (
           <ul>
             {matches.map((n) => (
@@ -139,7 +191,11 @@ export function NotesView({ section, onShowAll }: Props) {
                   aria-current={n.id === selectedId ? "true" : undefined}
                   onClick={() => open(n.id)}
                 >
-                  <strong>{n.title || "Untitled"}</strong>
+                  <strong>
+                    {n.pinned && <span aria-label="Pinned">📌 </span>}
+                    {n.favorite && <span aria-label="Favorite">★ </span>}
+                    {n.title || "Untitled"}
+                  </strong>
                   <span>{n.body || "No content"}</span>
                 </button>
               </li>
@@ -155,7 +211,10 @@ export function NotesView({ section, onShowAll }: Props) {
           onSelect={setSelectedId}
           onClose={close}
           onChange={update}
-          onDelete={remove}
+          trashed={selected.deletedAt !== null}
+          onTrash={trash}
+          onRestore={restore}
+          onDeleteForever={removeForever}
         />
       ) : (
         <p className="empty">Select a note or create a new one.</p>

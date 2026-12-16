@@ -22,8 +22,8 @@
 
 - [ ] 10. Note create, edit, rename, delete
 - [ ] 11. Folders, pin, favorite, recent
-- [ ] 12. Autosave සහ manual Save
-- [ ] 13. Search, Trash සහ restore
+- [x] 12. Autosave සහ manual Save (⌘S)
+- [x] 13. Search, Trash සහ restore
 
 ## පියවර 4: Advanced Notes
 
