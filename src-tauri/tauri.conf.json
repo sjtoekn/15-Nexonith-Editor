@@ -27,6 +27,8 @@
     "active": true,
     "targets": ["app", "dmg"],
     "category": "Productivity",
+    "license": "GPL-3.0-only",
+    "copyright": "Copyright (C) 2026 wadiya",
     "shortDescription": "Local-first notes and code editor",
     "macOS": {
       "signingIdentity": "-"

@@ -1,140 +1,41 @@
 # Nexonith Editor
 
-**A local-first desktop workspace for notes and code.**
+**A free, local-first desktop workspace for notes and code.**
 
-> Project status: Early development. The current repository contains the Tauri + React application scaffold with a placeholder screen. The planned editing features are not implemented yet.
+Built with Tauri 2, React and TypeScript. Early release (0.1.0), for macOS on
+Apple Silicon. Windows and Linux are future goals.
 
-## Vision
+## Features
 
-Nexonith Editor is planned as a free, offline-first desktop application that brings three workflows into one workspace:
+- Rich-text notes with checklists, tables, links and images; Markdown import and export.
+- Folders, pin, favorite, search and Trash.
+- Code editor with syntax highlighting, find and replace, and file and folder opening.
+- Autosave, daily backups and restore.
+- Works offline. No account, analytics or cloud service.
 
-- **Simple Notes** — quick plain-text notes.
-- **Advanced Notes** — formatted notes with rich-text and Markdown support.
-- **Code Editor** — editing programming and structured-text files.
+See the [User Guide](docs/USER_GUIDE.md).
 
-The initial target is macOS on Apple Silicon. Windows and Linux are future platform goals.
-
-## Current status
-
-### Implemented / verified
-- Tauri 2 application scaffold.
-- React + TypeScript frontend scaffold.
-- Vite development/build setup.
-- Rust application scaffold.
-- Initial desktop application launch verified.
-- Git repository initialized and first commit pushed to GitHub.
-
-### Planned — not implemented yet
-- Simple Notes and note organization.
-- Rich-text / Markdown editing.
-- Code editing features and syntax highlighting.
-- Local file operations.
-- Autosave, recovery, backup and restore.
-- macOS DMG release packaging.
-
-See [Development Plan](docs/DEVELOPMENT_PLAN.md), [Architecture](docs/ARCHITECTURE.md), and [Changelog](docs/CHANGELOG.md).
-
-## Technology
-
-| Area | Technology | Status |
-|---|---|---|
-| Desktop framework | Tauri 2 | Scaffold present |
-| Frontend | React 19 + TypeScript | Scaffold present |
-| Build tool | Vite | Configured |
-| Native layer | Rust | Scaffold present |
-| Package manager | npm | In use |
-| Code editor engine | CodeMirror 6 | Proposed |
-| Rich-text editor | TipTap | Proposed |
-| Database | SQLite | Notes storage in place |
-
-## Development environment
-
-The initial development environment was verified on a Mac with Apple Silicon:
-
-- macOS 26.6.2
-- Node.js 24.19.0
-- npm 11.17.0
-- Rust 1.99.1
-- Cargo 1.99.1
-
-Versions may differ on other machines.
-
-## Getting started
-
-Install dependencies:
+## Development
 
 ```bash
 npm install
+npm run tauri dev     # run the app
+npm test              # tests (Node.js 24)
+npm run build         # type-check and build the frontend
+npm run tauri build   # .app and .dmg in src-tauri/target/release/bundle/
 ```
 
-Run the desktop application in development mode:
-
-```bash
-npm run tauri dev
-```
-
-Build and type-check the frontend:
-
-```bash
-npm run build
-```
-
-Build the Tauri application bundle:
-
-```bash
-npm run tauri build
-```
-
-Check the build output for the actual generated bundle location.
-
-## Repository layout
-
-```text
-.
-├── docs/
-│   ├── DEVELOPMENT_PLAN.md
-│   ├── ARCHITECTURE.md
-│   ├── CHANGELOG.md
-│   ├── CONVENTIONS.md
-│   └── TODO.md
-├── public/
-├── src/
-│   ├── app/
-│   ├── styles/
-│   └── main.tsx
-├── src-tauri/
-│   ├── capabilities/
-│   ├── src/
-│   ├── icons/
-│   ├── Cargo.toml
-│   └── tauri.conf.json
-├── package.json
-└── package-lock.json
-```
-
-This describes the current scaffold plus the documentation files. Future feature directories should be added when their features are implemented.
-
-## Product and package naming
-
-The product name is **Nexonith Editor**. The package name is `nexonith-editor` and the application identifier is `com.wadiya.nexonith-editor`.
-
-## Privacy and safety direction
-
-The product direction is local-first and offline-capable. Basic editing should not require an account or cloud service. Do not add analytics or personal-data collection without an explicit product decision. Imported files must be treated as untrusted, and arbitrary user code must not be executed in the initial release.
-
-## Contributing and project handover
-
-Before making changes:
-
-1. Read `docs/DEVELOPMENT_PLAN.md` and `docs/ARCHITECTURE.md`.
-2. Check `git status`.
-3. Inspect existing source code before replacing it.
-4. Make small, focused changes.
-5. Run relevant checks after each change.
-6. Update `docs/CHANGELOG.md` when implementation status changes.
-
-Do not mark planned features as complete until they are implemented and tested.
+Read [Architecture](docs/ARCHITECTURE.md), [Conventions](docs/CONVENTIONS.md) and
+[Data storage](docs/DATA_STORAGE.md) before changing the code.
 
 ## License
 
-No license has been selected yet. All rights reserved by default unless and until a license is added to this repository.
+Copyright (C) 2026 wadiya
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of version 3 of the GNU General Public License as published by the Free
+Software Foundation. It is distributed without any warranty; without even the
+implied warranty of merchantability or fitness for a particular purpose.
+See [LICENSE](LICENSE).
+
+Third-party libraries keep their own licenses.

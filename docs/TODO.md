@@ -55,7 +55,7 @@
 ## පියවර 8: Release
 
 - [ ] 26. macOS app සහ DMG build කර install/upgrade test කරන්න
-- [ ] 27. User guide ලියා License එකක් තෝරන්න
+- [x] 27. User guide ලියා License එකක් තෝරන්න (GPL-3.0)
 - [ ] 28. Windows/Linux සැලසුම් කරන්න
 
 ---

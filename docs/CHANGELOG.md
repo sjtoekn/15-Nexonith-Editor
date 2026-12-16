@@ -19,6 +19,7 @@ The project is in early development. This changelog records verified repository 
 - Export a note as Markdown, HTML or plain text from the Export button (save dialog; images are embedded). Adds the Tauri dialog and fs plugins, limited to `dialog:allow-save` and `fs:allow-write-text-file` for the chosen file.
 - Markdown support: pasting Markdown text converts it to rich text, and notes can be exported as Markdown.
 - Undo and Redo buttons in the formatting bar (⌘Z and ⇧⌘Z still work).
+- User guide, updated README and the GPL-3.0 license.
 - macOS packaging: own app icon, app and DMG targets, ad-hoc signing.
 - Tests (`npm test`): backup rules, save queue against SQLite, migrations, links, CSP and permissions, color contrast, line endings and speed.
 - Fixed: editing a code file with Windows (CRLF) line endings keeps them.
