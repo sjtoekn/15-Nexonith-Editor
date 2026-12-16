@@ -14,7 +14,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --paper: #16181f;
     --side: #1e212b;
     --ink: #e6e8f0;
@@ -23,6 +23,21 @@
     --accent: #8b85ff;
     --on-accent: #111322;
   }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #16181f;
+  --side: #1e212b;
+  --ink: #e6e8f0;
+  --muted: #9aa0b4;
+  --line: #313544;
+  --accent: #8b85ff;
+  --on-accent: #111322;
 }
 
 body {
@@ -275,4 +290,26 @@ button.primary:hover {
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 12px;
+}
+
+.settings {
+  padding: 20px;
+  overflow: auto;
+}
+
+.settings fieldset {
+  display: flex;
+  gap: 16px;
+  margin: 0 0 24px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.settings h2 {
+  font-size: 14px;
+}
+
+.settings p {
+  color: var(--muted);
+  margin: 4px 0;
 }

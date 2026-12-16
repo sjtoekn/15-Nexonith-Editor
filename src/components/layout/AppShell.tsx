@@ -1,5 +1,6 @@
 import { useEffect, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { sections, type SectionId } from "../../app/sections";
+import { SettingsView } from "../../features/settings/SettingsView";
 import { NotesView } from "../../features/notes/NotesView";
 import { Sidebar } from "./Sidebar";
 
@@ -85,7 +86,8 @@ export function AppShell() {
           )}
           <h1>{section.label}</h1>
         </header>
-        <NotesView section={active} onNewNote={() => setActive("all")} />
+        <NotesView section={active} onShowAll={() => setActive("all")} />
+        {active === "settings" && <SettingsView />}
       </main>
     </div>
   );

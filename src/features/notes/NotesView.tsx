@@ -1,21 +1,18 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { sections, type SectionId } from "../../app/sections";
 import { NoteEditor } from "./NoteEditor";
 import type { Note } from "./types";
 
-type Props = { section: SectionId; onNewNote: () => void };
+type Props = { section: SectionId; onShowAll: () => void };
 
-export function NotesView({ section, onNewNote }: Props) {
+export function NotesView({ section, onShowAll }: Props) {
   // Kept in memory only until SQLite is added.
   const [notes, setNotes] = useState<Note[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [openIds, setOpenIds] = useState<string[]>([]);
   const [query, setQuery] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
   const empty = sections.find((s) => s.id === section)!.empty;
-
-  if (section !== "all" && section !== "recent") {
-    return <p className="empty">{empty}</p>;
-  }
 
   const text = query.trim().toLowerCase();
   const matches = notes.filter((n) => `${n.title}\n${n.body}`.toLowerCase().includes(text));
@@ -46,7 +43,7 @@ export function NotesView({ section, onNewNote }: Props) {
     setNotes((list) => [note, ...list]);
     open(note.id);
     setQuery("");
-    onNewNote();
+    onShowAll();
   }
 
   function update(id: string, change: Partial<Note>) {
@@ -55,11 +52,37 @@ export function NotesView({ section, onNewNote }: Props) {
     );
   }
 
+  const browsing = section === "all" || section === "recent";
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (!event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
+      const key = event.key.toLowerCase();
+      if (key === "n") {
+        event.preventDefault();
+        create();
+      } else if (key === "w" && browsing && selected) {
+        event.preventDefault();
+        close(selected.id);
+      } else if (key === "f") {
+        event.preventDefault();
+        if (!browsing) onShowAll();
+        requestAnimationFrame(() => searchRef.current?.focus());
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  if (section === "settings") return null;
+  if (!browsing) return <p className="empty">{empty}</p>;
+
   return (
     <div className="browser">
       <div className="list">
         <div className="list-tools">
           <input
+            ref={searchRef}
             type="search"
             aria-label="Search notes"
             placeholder="Search notes"

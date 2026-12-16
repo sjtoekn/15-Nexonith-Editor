@@ -1,0 +1,39 @@
+import { useState } from "react";
+import { applyTheme, loadTheme, type Theme } from "../../services/theme";
+
+const options: [Theme, string][] = [
+  ["system", "System"],
+  ["light", "Light"],
+  ["dark", "Dark"],
+];
+
+export function SettingsView() {
+  const [theme, setTheme] = useState(loadTheme);
+
+  return (
+    <div className="settings">
+      <fieldset>
+        <legend>Theme</legend>
+        {options.map(([value, label]) => (
+          <label key={value}>
+            <input
+              type="radio"
+              name="theme"
+              checked={theme === value}
+              onChange={() => {
+                setTheme(value);
+                applyTheme(value);
+              }}
+            />
+            {label}
+          </label>
+        ))}
+      </fieldset>
+      <h2>Keyboard shortcuts</h2>
+      <p>⌘N New note</p>
+      <p>⌘W Close tab</p>
+      <p>⌘F Search notes</p>
+      <p>⌘B Show or hide sidebar</p>
+    </div>
+  );
+}
