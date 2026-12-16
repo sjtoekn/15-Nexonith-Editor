@@ -29,7 +29,7 @@
 
 - [x] 14. Rich-text editor (TipTap) සහ formatting toolbar
 - [x] 15. Lists, checklists, links, tables, images
-- [ ] 16. Markdown support, undo/redo, export
+- [x] 16. Markdown support, undo/redo, export
 
 ## පියවර 5: Code Editor
 

@@ -7,6 +7,10 @@ The project is in early development. This changelog records verified repository 
 ## [Unreleased]
 
 ### Added
+- Export a note as Markdown, HTML or plain text from the Export button (save dialog; images are embedded). Adds the Tauri dialog and fs plugins, limited to `dialog:allow-save` and `fs:allow-write-text-file` for the chosen file.
+- Markdown support: pasting Markdown text converts it to rich text, and notes can be exported as Markdown.
+- Undo and Redo buttons in the formatting bar (⌘Z and ⇧⌘Z still work).
+- The note list shows a 🖼 Image marker for notes that contain pictures.
 - Images in notes: add with the Image button or by pasting. PNG, JPEG, WebP and GIF; large pictures are shrunk to 1600 px. Images are stored in SQLite (migration 004).
 - Links open in the default browser or mail app with ⌘+click, or with the Open button in the link bar (adds the Tauri opener plugin).
 - Tables in notes: insert a 3x3 table, add or delete rows and columns, toggle the header row, delete the table.
@@ -22,6 +26,10 @@ The project is in early development. This changelog records verified repository 
 - Note list with search and new note; plain-text editing held in memory only.
 - App shell with a resizable, collapsible sidebar (⌘B) and empty states.
 - React error boundary and `docs/CONVENTIONS.md`.
+
+### Fixed
+- Browser autofill no longer pops up on the title, search, folder name and link inputs.
+- The link bar now closes when focus moves to the editor or title.
 
 ### Security
 - Set a restrictive Content Security Policy and removed the unused opener plugin.

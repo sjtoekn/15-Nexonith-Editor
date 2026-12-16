@@ -16,6 +16,13 @@ export const NoteImage = Image.extend({
     };
   },
 
+  // Exported markdown points at "image:<id>"; the export step swaps in the picture data.
+  renderMarkdown(node) {
+    const id = node.attrs?.imageId as string | null;
+    if (!id) return "";
+    return `![${(node.attrs?.alt as string | null) ?? ""}](image:${id})`;
+  },
+
   parseHTML() {
     return [{ tag: "img[data-image-id]" }];
   },

@@ -2,9 +2,11 @@ import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import type { Editor } from "@tiptap/react";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { TableKit } from "@tiptap/extension-table";
+import { Markdown } from "@tiptap/markdown";
 import StarterKit from "@tiptap/starter-kit";
 import { useEffect, useRef, useState } from "react";
 import { saveImage } from "../../services/notesDb";
+import { exportNote } from "../../services/exportNote";
 import { openExternal } from "../../services/openLink";
 import { IMAGE_TYPES, imageToDataUrl } from "./imageFile";
 import { NoteImage } from "./NoteImage";
@@ -23,6 +25,13 @@ function textToHtml(text: string) {
     .split("\n")
     .map((line) => `<p>${escapeHtml(line)}</p>`)
     .join("");
+}
+
+// Plain text that looks like Markdown is converted when pasted.
+function looksLikeMarkdown(text: string) {
+  return /^(#{1,6}\s|\s*[-*+]\s|\s*\d+[.)]\s|>\s|```|\|.+\|)|\*\*[^*\n]+\*\*|\[[^\]\n]+\]\([^)\n]+\)/m.test(
+    text,
+  );
 }
 
 type Props = {
@@ -70,6 +79,7 @@ export function RichEditor({ note, readOnly, onChange }: Props) {
       // Column resizing is left out: it needs inline widths that are not saved cleanly.
       TableKit.configure({ table: { resizable: false } }),
       NoteImage,
+      Markdown,
     ],
     content: note.html ?? textToHtml(note.body),
     editable: !readOnly,
@@ -89,8 +99,24 @@ export function RichEditor({ note, readOnly, onChange }: Props) {
         const file = Array.from(event.clipboardData?.files ?? []).find((f) =>
           f.type.startsWith("image/"),
         );
-        if (!file) return false;
-        void addImage(file);
+        if (file) {
+          void addImage(file);
+          return true;
+        }
+        const clipboard = event.clipboardData;
+        const text = clipboard?.getData("text/plain") ?? "";
+        // Text copied from a web page or editor already carries formatting.
+        if (
+          !text ||
+          clipboard?.types.includes("text/html") ||
+          editorRef.current?.isActive("codeBlock") ||
+          !looksLikeMarkdown(text)
+        ) {
+          return false;
+        }
+        editorRef.current?.commands.insertContent(text, {
+          contentType: "markdown",
+        });
         return true;
       },
       attributes: {
@@ -119,7 +145,12 @@ export function RichEditor({ note, readOnly, onChange }: Props) {
   return (
     <>
       {!readOnly && (
-        <FormatBar editor={editor} onImage={(file) => void addImage(file)} />
+        <FormatBar
+          editor={editor}
+          title={note.title}
+          onImage={(file) => void addImage(file)}
+          onError={setImageError}
+        />
       )}
       {imageError && (
         <p role="alert" className="format-error">
@@ -133,10 +164,14 @@ export function RichEditor({ note, readOnly, onChange }: Props) {
 
 function FormatBar({
   editor,
+  title,
   onImage,
+  onError,
 }: {
   editor: Editor;
+  title: string;
   onImage: (file: File) => void;
+  onError: (message: string | null) => void;
 }) {
   const active = useEditorState({
     editor,
@@ -155,6 +190,8 @@ function FormatBar({
       tasks: e.isActive("taskList"),
       link: e.isActive("link"),
       table: e.isActive("table"),
+      canUndo: e.can().undo(),
+      canRedo: e.can().redo(),
     }),
   });
   const [linkOpen, setLinkOpen] = useState(false);
@@ -187,6 +224,21 @@ function FormatBar({
     ["Delete table", () => run().deleteTable().run()],
   ];
 
+  async function runExport() {
+    onError(null);
+    try {
+      await exportNote({
+        title,
+        markdown: editor.getMarkdown(),
+        html: editor.getHTML(),
+        text: editor.getText({ blockSeparator: "\n" }),
+      });
+    } catch (error) {
+      console.error("Could not export the note:", error);
+      onError("Could not export the note.");
+    }
+  }
+
   function openLink() {
     setUrl((editor.getAttributes("link").href as string | undefined) ?? "");
     setLinkOpen(true);
@@ -215,6 +267,22 @@ function FormatBar({
   return (
     <>
       <div className="format-bar" role="toolbar" aria-label="Formatting">
+        <button
+          type="button"
+          disabled={!active.canUndo}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => run().undo().run()}
+        >
+          Undo
+        </button>
+        <button
+          type="button"
+          disabled={!active.canRedo}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => run().redo().run()}
+        >
+          Redo
+        </button>
         {items.map(([label, pressed, action]) => (
           <button
             key={label}
@@ -262,6 +330,13 @@ function FormatBar({
         >
           Link
         </button>
+        <button
+          type="button"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => void runExport()}
+        >
+          Export
+        </button>
       </div>
       {active.table && (
         <div className="format-bar" role="toolbar" aria-label="Table">
@@ -278,9 +353,19 @@ function FormatBar({
         </div>
       )}
       {linkOpen && (
-        <div className="link-edit">
+        <div
+          className="link-edit"
+          onBlur={(e) => {
+            // Close when focus moves elsewhere (editor, title...), but not
+            // when moving between its own controls or when the window loses focus.
+            if (e.currentTarget.contains(e.relatedTarget)) return;
+            if (!document.hasFocus()) return;
+            setLinkOpen(false);
+          }}
+        >
           <input
             autoFocus
+            autoComplete="off"
             aria-label="Link address"
             placeholder="https://example.com (empty removes the link)"
             value={url}

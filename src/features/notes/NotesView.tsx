@@ -16,6 +16,11 @@ import type { Folder, Note } from "./types";
 
 type Props = { section: SectionId; onShowAll: () => void };
 
+// Number of pictures in a note, read from its saved HTML.
+function imageCount(note: Note) {
+  return note.html?.match(/data-image-id=/g)?.length ?? 0;
+}
+
 export function NotesView({ section, onShowAll }: Props) {
   const [notes, setNotes] = useState<Note[]>([]);
   const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
@@ -223,6 +228,7 @@ export function NotesView({ section, onShowAll }: Props) {
             {currentFolder && (
               <div className="folder-edit">
                 <input
+                  autoComplete="off"
                   aria-label="Folder name"
                   value={currentFolder.name}
                   onChange={(e) => renameFolder(currentFolder.id, e.target.value)}
@@ -244,6 +250,7 @@ export function NotesView({ section, onShowAll }: Props) {
           <input
             ref={searchRef}
             type="search"
+            autoComplete="off"
             aria-label="Search notes"
             placeholder="Search notes"
             value={query}
@@ -281,7 +288,15 @@ export function NotesView({ section, onShowAll }: Props) {
                     {n.favorite && <span aria-label="Favorite">★ </span>}
                     {n.title || "Untitled"}
                   </strong>
-                  <span>{n.body || "No content"}</span>
+                  <span>
+                    {imageCount(n) > 0 && (
+                      <span aria-label="Contains images">
+                        🖼 {imageCount(n) > 1 ? `${imageCount(n)} images` : "Image"}
+                        {n.body ? " · " : ""}
+                      </span>
+                    )}
+                    {n.body || (imageCount(n) > 0 ? "" : "No content")}
+                  </span>
                 </button>
               </li>
             ))}

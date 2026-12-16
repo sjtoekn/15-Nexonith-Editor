@@ -110,6 +110,7 @@ export function NoteEditor({
       <div className="detail">
         <input
           className="title"
+          autoComplete="off"
           aria-label="Note title"
           readOnly={trashed}
           placeholder="Untitled"

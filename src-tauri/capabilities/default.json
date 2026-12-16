@@ -8,6 +8,8 @@
     "core:window:allow-set-theme",
     "sql:default",
     "sql:allow-execute",
-    "opener:default"
+    "opener:default",
+    "dialog:allow-save",
+    "fs:allow-write-text-file"
   ]
 }
