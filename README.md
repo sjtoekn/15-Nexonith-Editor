@@ -28,6 +28,10 @@ npm run tauri build   # .app and .dmg in src-tauri/target/release/bundle/
 Read [Architecture](docs/ARCHITECTURE.md), [Conventions](docs/CONVENTIONS.md) and
 [Data storage](docs/DATA_STORAGE.md) before changing the code.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
 Copyright (C) 2026 wadiya
