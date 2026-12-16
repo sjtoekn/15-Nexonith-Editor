@@ -7,6 +7,9 @@ The project is in early development. This changelog records verified repository 
 ## [Unreleased]
 
 ### Added
+- Import Markdown, HTML and plain text files as notes (Import… button). Embedded pictures are kept; linked pictures are not loaded.
+- File conflicts: ⌘S no longer overwrites a file changed elsewhere without asking (Overwrite, Reload from disk or Cancel). Adds migration 007 (`disk_hash`).
+- Access to picked files is kept after a restart (persisted-scope plugin, `fs:allow-exists`).
 - Files on disk (code files): Open file… (⌘O in the Code section, several files at once), ⌘S also writes a linked file, Save as… (⇧⌘S) links a code file to a new file, and Show in Finder. The status bar says whether the editor copy is saved to the file. Language is picked from the file extension. Adds migration 006 (`file_path`) and the `dialog:allow-open` and `fs:allow-read-text-file` permissions. Opening a whole folder is not done yet.
 - Unsaved-change protection: closing the window first finishes writing pending changes, and if they still cannot be saved a "Quit anyway / Stay" warning appears (adds `core:window:allow-destroy` and `dialog:allow-ask`). ⌘S and closing now wait until the save has really finished.
 - Large notes and code files: the note list shows only the first 200 characters of each note, search skips work when the box is empty, and the word/line/character count updates without blocking typing.

@@ -41,7 +41,7 @@
 
 - [x] 20. SQLite, schema සහ migrations
 - [ ] 21. Open, Save, Save As, file/folder operations (Open, Save, Save As, Show in Finder කළා; මුළු folder එකක් open කිරීම තාම නැහැ)
-- [ ] 22. Import/export, permissions, file conflicts
+- [x] 22. Import/export, permissions, file conflicts
 
 ## පියවර 7: ස්ථාවරත්වය
 

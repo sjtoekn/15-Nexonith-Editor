@@ -143,6 +143,18 @@ export function CodeEditor({ note, readOnly, onChange }: Props) {
     };
   }, [parts]);
 
+  // Shows text that was replaced from outside, such as "Reload from disk".
+  useEffect(() => {
+    const editor = view.current;
+    if (!editor) return;
+    const doc = editor.state.doc.toString();
+    // The editor normalizes line endings, so compare the same way.
+    const next = note.body.replace(/\r\n?/g, "\n");
+    if (doc !== next) {
+      editor.dispatch({ changes: { from: 0, to: doc.length, insert: next } });
+    }
+  }, [note.body]);
+
   useEffect(() => {
     let current = true;
     loadLanguage(note.language)

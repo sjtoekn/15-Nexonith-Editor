@@ -39,12 +39,20 @@ pub fn run() {
             sql: include_str!("../migrations/006_file_path.sql"),
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 7,
+            description: "add_disk_hash",
+            sql: include_str!("../migrations/007_disk_hash.sql"),
+            kind: MigrationKind::Up,
+        },
     ];
 
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
+        // Keeps access to files the user picked after a restart. Must follow the fs plugin.
+        .plugin(tauri_plugin_persisted_scope::init())
         .plugin(
             tauri_plugin_sql::Builder::default()
                 .add_migrations("sqlite:nexonith.db", migrations)

@@ -14,6 +14,8 @@ export type Note = {
   language: string;
   // The file on disk this code file is linked to, if any.
   filePath: string | null;
+  // Fingerprint of the file text last read or written, to detect changes made elsewhere.
+  diskHash: string | null;
 };
 
 export type Folder = { id: string; name: string };

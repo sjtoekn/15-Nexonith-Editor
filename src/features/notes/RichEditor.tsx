@@ -1,15 +1,11 @@
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import type { Editor } from "@tiptap/react";
-import { TaskItem, TaskList } from "@tiptap/extension-list";
-import { TableKit } from "@tiptap/extension-table";
-import { Markdown } from "@tiptap/markdown";
-import StarterKit from "@tiptap/starter-kit";
 import { useEffect, useRef, useState } from "react";
 import { saveImage } from "../../services/notesDb";
 import { exportNote } from "../../services/exportNote";
 import { openExternal } from "../../services/openLink";
 import { IMAGE_TYPES, imageToDataUrl } from "./imageFile";
-import { NoteImage } from "./NoteImage";
+import { editorExtensions } from "./editorExtensions";
 import type { Note } from "./types";
 
 function escapeHtml(text: string) {
@@ -64,23 +60,7 @@ export function RichEditor({ note, readOnly, onChange }: Props) {
   }
 
   const editor = useEditor({
-    extensions: [
-      // Links are edited here but never followed: clicking one must not
-      // navigate the app window away from the editor.
-      StarterKit.configure({
-        link: {
-          openOnClick: false,
-          defaultProtocol: "https",
-          protocols: ["mailto"],
-        },
-      }),
-      TaskList,
-      TaskItem.configure({ nested: true }),
-      // Column resizing is left out: it needs inline widths that are not saved cleanly.
-      TableKit.configure({ table: { resizable: false } }),
-      NoteImage,
-      Markdown,
-    ],
+    extensions: editorExtensions,
     content: note.html ?? textToHtml(note.body),
     editable: !readOnly,
     editorProps: {

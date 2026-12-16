@@ -23,6 +23,15 @@ export const NoteImage = Image.extend({
     return `![${(node.attrs?.alt as string | null) ?? ""}](image:${id})`;
   },
 
+  // Import writes pictures as "image:<id>", the same form export uses internally.
+  parseMarkdown(token, helpers) {
+    const href = String(token.href ?? "");
+    return helpers.createNode("image", {
+      imageId: href.startsWith("image:") ? href.slice(6) : null,
+      alt: token.text ?? "",
+    });
+  },
+
   parseHTML() {
     return [{ tag: "img[data-image-id]" }];
   },

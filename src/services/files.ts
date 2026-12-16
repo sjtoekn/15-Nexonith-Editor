@@ -1,5 +1,5 @@
 import { open, save } from "@tauri-apps/plugin-dialog";
-import { readTextFile, writeTextFile } from "@tauri-apps/plugin-fs";
+import { exists, readTextFile, writeTextFile } from "@tauri-apps/plugin-fs";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 
 export function baseName(path: string) {
@@ -32,8 +32,9 @@ export type OpenedFile = { path: string; text: string };
 
 // Asks for one or more files and reads them as text. Files that cannot be read
 // as text (pictures, programs...) are reported in `failed`. Null means cancelled.
-export async function pickFiles() {
-  const picked = await open({ title: "Open file", multiple: true, directory: false });
+export async function pickFiles(title = "Open file", extensions?: string[]) {
+  const filters = extensions && [{ name: "Documents", extensions }];
+  const picked = await open({ title, filters, multiple: true, directory: false });
   if (!picked) return null;
   const paths = Array.isArray(picked) ? picked : [picked];
   const files: OpenedFile[] = [];
@@ -51,6 +52,18 @@ export async function pickFiles() {
 
 export function writeFile(path: string, text: string) {
   return writeTextFile(path, text);
+}
+
+// Short fingerprint (FNV-1a plus length). Used to notice changes, not for security.
+export function hashText(text: string) {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
+  return `${text.length}:${(hash >>> 0).toString(16)}`;
+}
+
+// The file's current text, or null if it no longer exists. Throws if unreadable.
+export async function readIfExists(path: string) {
+  return (await exists(path)) ? readTextFile(path) : null;
 }
 
 // Asks where to save. Null means cancelled.

@@ -13,12 +13,15 @@ import {
 } from "../../services/notesDb";
 import {
   baseName,
+  hashText,
+  readIfExists,
   languageForFile,
   pickFiles,
   pickSavePath,
   showInFolder,
   writeFile,
 } from "../../services/files";
+import { IMPORT_EXTENSIONS, importContent } from "./importNote";
 import { NoteEditor } from "./NoteEditor";
 import type { Folder, Note } from "./types";
 
@@ -46,6 +49,8 @@ export function NotesView({ section, onShowAll }: Props) {
   const [notice, setNotice] = useState<string | null>(null);
   // The text last read from or written to each linked file, to tell when the editor copy differs.
   const [diskText, setDiskText] = useState<Record<string, string>>({});
+  // Code file whose file on disk was changed elsewhere, waiting for a decision.
+  const [conflictId, setConflictId] = useState<string | null>(null);
   // Latest notes, for code that runs after a dialog has closed.
   const notesRef = useRef<Note[]>([]);
   notesRef.current = notes;
@@ -173,6 +178,7 @@ export function NotesView({ section, onShowAll }: Props) {
       kind: section === "code" ? "code" : "note",
       language: "plain",
       filePath: null,
+      diskHash: null,
     };
     setNotes((list) => [note, ...list]);
     queueSave(note);
@@ -211,12 +217,11 @@ export function NotesView({ section, onShowAll }: Props) {
         );
         if (existing) {
           lastId = existing.id;
-          if (existing.body !== file.text) {
-            messages.push(
-              `${name} is already open and differs from the file on disk. Saving (⌘S) writes the editor copy to the file.`,
-            );
-          } else {
+          if (existing.body === file.text) {
             setDiskText((d) => ({ ...d, [existing.id]: file.text }));
+            update(existing.id, { diskHash: hashText(file.text) });
+          } else if (existing.diskHash !== hashText(file.text)) {
+            messages.push(`${name} has changed on disk. Saving (⌘S) will ask before overwriting it.`);
           }
           continue;
         }
@@ -233,6 +238,7 @@ export function NotesView({ section, onShowAll }: Props) {
           kind: "code",
           language: languageForFile(name),
           filePath: file.path,
+          diskHash: hashText(file.text),
         };
         added.push(note);
         lastId = note.id;
@@ -254,17 +260,94 @@ export function NotesView({ section, onShowAll }: Props) {
     }
   }
 
-  // Writes a linked code file to its file on disk.
-  async function saveToFile(id: string) {
+  // Writes the editor copy to the linked file and remembers what was written.
+  async function writeLinked(id: string, path: string, body: string) {
+    await writeFile(path, body);
+    setDiskText((d) => ({ ...d, [id]: body }));
+    update(id, { diskHash: hashText(body) });
+    setConflictId(null);
+    setNotice(null);
+  }
+
+  // ⌘S: never overwrites a file that was changed elsewhere without asking.
+  async function saveToFile(id: string, overwrite = false) {
     const note = notesRef.current.find((n) => n.id === id);
     if (!note || note.kind !== "code" || !note.filePath || note.deletedAt !== null) return;
     try {
-      await writeFile(note.filePath, note.body);
-      setDiskText((d) => ({ ...d, [id]: note.body }));
-      setNotice(null);
+      if (!overwrite) {
+        const disk = await readIfExists(note.filePath);
+        if (disk !== null && disk !== note.body && hashText(disk) !== note.diskHash) {
+          setConflictId(id);
+          return;
+        }
+      }
+      await writeLinked(id, note.filePath, note.body);
     } catch (error) {
       console.error("Could not write file:", error);
-      setNotice(`Could not write ${baseName(note.filePath)}. Check that it is not read-only.`);
+      setNotice(
+        `Could not save ${baseName(note.filePath)}; the file was not changed. Try Save as…`,
+      );
+    }
+  }
+
+  // Replaces the editor copy with the text now in the file.
+  async function reloadFromDisk(id: string) {
+    const path = notesRef.current.find((n) => n.id === id)?.filePath;
+    if (!path) return;
+    try {
+      const disk = await readIfExists(path);
+      if (disk === null) throw new Error("File no longer exists");
+      setDiskText((d) => ({ ...d, [id]: disk }));
+      update(id, { body: disk, diskHash: hashText(disk) });
+      setConflictId(null);
+    } catch (error) {
+      console.error("Could not reload the file:", error);
+      setNotice(`Could not read ${baseName(path)}.`);
+    }
+  }
+
+  // Creates notes from Markdown, HTML or text files.
+  async function importNotes() {
+    if (loadState !== "ready") return;
+    setNotice(null);
+    try {
+      const result = await pickFiles("Import", IMPORT_EXTENSIONS);
+      if (!result) return;
+      const failed = [...result.failed];
+      let skipped = 0;
+      for (const file of result.files) {
+        try {
+          const { skippedImages, ...content } = await importContent(baseName(file.path), file.text);
+          skipped += skippedImages;
+          const note: Note = {
+            ...content,
+            id: crypto.randomUUID(),
+            updatedAt: Date.now(),
+            pinned: false,
+            favorite: false,
+            deletedAt: null,
+            folderId: section === "folders" && currentFolder ? currentFolder.id : null,
+            kind: "note",
+            language: "plain",
+            filePath: null,
+            diskHash: null,
+          };
+          setNotes((list) => [note, ...list]);
+          queueSave(note);
+          open(note.id);
+        } catch (error) {
+          console.error("Could not import:", file.path, error);
+          failed.push(baseName(file.path));
+        }
+      }
+      setQuery("");
+      const messages: string[] = [];
+      if (failed.length) messages.push(`Could not import ${failed.join(", ")}.`);
+      if (skipped) messages.push(`${skipped} picture(s) outside the file were not imported.`);
+      if (messages.length) setNotice(messages.join(" "));
+    } catch (error) {
+      console.error("Could not import:", error);
+      setNotice("Could not import the file.");
     }
   }
 
@@ -276,11 +359,11 @@ export function NotesView({ section, onShowAll }: Props) {
     try {
       const path = await pickSavePath(note.title, note.language, note.filePath);
       if (!path) return;
-      await writeFile(path, note.body);
-      setDiskText((d) => ({ ...d, [id]: note.body }));
+      await writeLinked(id, path, note.body);
       const name = baseName(path);
       update(id, {
         filePath: path,
+        diskHash: hashText(note.body),
         title: note.title.trim() ? note.title : name,
         language: note.language === "plain" ? languageForFile(name) : note.language,
       });
@@ -300,6 +383,8 @@ export function NotesView({ section, onShowAll }: Props) {
       setNotice("Could not show the file in Finder. It may have been moved or deleted.");
     }
   }
+
+  const conflict = notes.find((n) => n.id === conflictId && n.deletedAt === null);
 
   const browsing = section !== "settings";
 
@@ -425,9 +510,31 @@ export function NotesView({ section, onShowAll }: Props) {
                   Open file…
                 </button>
               )}
+              {(section === "all" || section === "folders") && (
+                <button type="button" onClick={() => void importNotes()}>
+                  Import…
+                </button>
+              )}
             </>
           )}
         </div>
+        {conflict?.filePath && (
+          <div className="notice" role="alert">
+            <p>
+              {baseName(conflict.filePath)} was changed outside this app. Overwriting loses those
+              changes; reloading replaces your editor copy.
+            </p>
+            <button type="button" onClick={() => void saveToFile(conflict.id, true)}>
+              Overwrite file
+            </button>{" "}
+            <button type="button" onClick={() => void reloadFromDisk(conflict.id)}>
+              Reload from disk
+            </button>{" "}
+            <button type="button" onClick={() => setConflictId(null)}>
+              Cancel
+            </button>
+          </div>
+        )}
         {notice && (
           <p className="notice" role="alert">
             {notice}{" "}
