@@ -35,7 +35,7 @@
 
 - [x] 17. CodeMirror 6, syntax highlighting, line numbers
 - [x] 18. Multiple tabs, find/replace, indentation, word wrap
-- [ ] 19. Unsaved-change warning සහ ලොකු files test කිරීම
+- [x] 19. Unsaved-change warning සහ ලොකු files test කිරීම
 
 ## පියවර 6: Database සහ files
 

@@ -79,7 +79,7 @@ export function NotesView({ section, onShowAll }: Props) {
               : true);
   const matches = notes
     .filter(inSection)
-    .filter((n) => `${n.title}\n${n.body}`.toLowerCase().includes(text));
+    .filter((n) => !text || `${n.title}\n${n.body}`.toLowerCase().includes(text));
   if (section === "recent") matches.sort((a, b) => b.updatedAt - a.updatedAt);
   else if (inTrash) matches.sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0));
   else matches.sort((a, b) => Number(b.pinned) - Number(a.pinned)); // stable: keeps newest-first
@@ -307,7 +307,7 @@ export function NotesView({ section, onShowAll }: Props) {
                         {n.body ? " · " : ""}
                       </span>
                     )}
-                    {n.body || (imageCount(n) > 0 ? "" : "No content")}
+                    {n.body.slice(0, 200) || (imageCount(n) > 0 ? "" : "No content")}
                   </span>
                 </button>
               </li>

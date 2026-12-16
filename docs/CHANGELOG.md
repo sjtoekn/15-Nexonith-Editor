@@ -7,6 +7,8 @@ The project is in early development. This changelog records verified repository 
 ## [Unreleased]
 
 ### Added
+- Unsaved-change protection: closing the window first finishes writing pending changes, and if they still cannot be saved a "Quit anyway / Stay" warning appears (adds `core:window:allow-destroy` and `dialog:allow-ask`). ⌘S and closing now wait until the save has really finished.
+- Large notes and code files: the note list shows only the first 200 characters of each note, search skips work when the box is empty, and the word/line/character count updates without blocking typing.
 - Code editor: find and replace (⌘F inside a code file, ⌘G / ⇧⌘G next and previous match, ⌥G go to line), a Wrap toggle for long lines, and an indentation choice (2 spaces, 4 spaces or tabs). Wrap and indentation are remembered and apply to every code file. Adds the `@codemirror/search` package.
 - Code files: a new Code section with a CodeMirror 6 editor, line numbers, syntax highlighting (JavaScript, TypeScript, HTML, CSS, JSON, Python, Rust, SQL, Markdown) in light and dark themes, a language picker, Tab indent and bracket matching. Code files use the same tabs, pin, favorite, Trash and autosave as notes; All Notes and Folders list notes only. Adds migration 005 (`kind`, `language`) and the `@codemirror/*` packages.
 - Export a note as Markdown, HTML or plain text from the Export button (save dialog; images are embedded). Adds the Tauri dialog and fs plugins, limited to `dialog:allow-save` and `fs:allow-write-text-file` for the chosen file.

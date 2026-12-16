@@ -57,9 +57,21 @@ export function queueSave(note: Note) {
   void flush();
 }
 
-// Manual save (⌘S): writes anything still waiting, and retries after an error.
+// Callers of saveNow() wait here until the queue has been written (or has failed).
+let waiters: (() => void)[] = [];
+
+// Manual save (⌘S) and the check before closing: writes anything still waiting,
+// retries after an error, and resolves when nothing more is being written.
 export function saveNow() {
-  return flush();
+  return new Promise<void>((resolve) => {
+    waiters.push(resolve);
+    void flush();
+  });
+}
+
+// True while changes are waiting to be written, or could not be written.
+export function hasUnsavedChanges() {
+  return running || pending.size > 0;
 }
 
 // Permanently removes a note. Normal deletes only set deletedAt (Trash).
@@ -116,6 +128,9 @@ async function flush() {
     listener("error");
   } finally {
     running = false;
+    const done = waiters;
+    waiters = [];
+    for (const resolve of done) resolve();
   }
 }
 

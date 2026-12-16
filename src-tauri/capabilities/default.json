@@ -9,7 +9,9 @@
     "sql:default",
     "sql:allow-execute",
     "opener:default",
+    "core:window:allow-destroy",
     "dialog:allow-save",
+    "dialog:allow-ask",
     "fs:allow-write-text-file"
   ]
 }

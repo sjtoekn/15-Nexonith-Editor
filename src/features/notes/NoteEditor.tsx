@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useDeferredValue, useState } from "react";
 import { setEditorPrefs, useEditorPrefs, type Indent } from "../../services/editorPrefs";
 import { CodeEditor } from "./CodeEditor";
 import { languages } from "./languages";
@@ -42,8 +42,10 @@ export function NoteEditor({
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const isCode = note.kind === "code";
   const prefs = useEditorPrefs();
-  const words = note.body.trim() ? note.body.trim().split(/\s+/).length : 0;
-  const lines = note.body.split("\n").length;
+  // Counting is deferred so typing stays fast in very large notes and files.
+  const counted = useDeferredValue(note.body);
+  const words = counted.trim() ? counted.trim().split(/\s+/).length : 0;
+  const lines = counted.split("\n").length;
   const confirming = confirmId === note.id;
 
   return (
@@ -176,7 +178,7 @@ export function NoteEditor({
       <div className="status">
         <span role="status">{saveText[saveState]}</span>
         <span>
-          {isCode ? `${lines} ${lines === 1 ? "line" : "lines"}` : `${words} words`}, {note.body.length} characters
+          {isCode ? `${lines} ${lines === 1 ? "line" : "lines"}` : `${words} words`}, {counted.length} characters
         </span>
       </div>
     </div>
