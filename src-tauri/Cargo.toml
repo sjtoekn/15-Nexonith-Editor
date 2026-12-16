@@ -1,5 +1,5 @@
 [package]
-name = "universal-editor"
+name = "nexonith-editor"
 version = "0.1.0"
 description = "A Tauri App"
 authors = ["you"]
