@@ -7,6 +7,7 @@ The project is in early development. This changelog records verified repository 
 ## [Unreleased]
 
 ### Added
+- Open folder… in the Code section: a folder tree that opens files in tabs. Hidden files, `node_modules`, `target` and `dist` are not listed. The folder is remembered. Binary files and files over 20 MB are refused. Adds `fs:allow-read-dir` and `fs:allow-stat`.
 - Import Markdown, HTML and plain text files as notes (Import… button). Embedded pictures are kept; linked pictures are not loaded.
 - File conflicts: ⌘S no longer overwrites a file changed elsewhere without asking (Overwrite, Reload from disk or Cancel). Adds migration 007 (`disk_hash`).
 - Access to picked files is kept after a restart (persisted-scope plugin, `fs:allow-exists`).

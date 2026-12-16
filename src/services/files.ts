@@ -1,5 +1,5 @@
 import { open, save } from "@tauri-apps/plugin-dialog";
-import { exists, readTextFile, writeTextFile } from "@tauri-apps/plugin-fs";
+import { exists, readDir, readTextFile, stat, writeTextFile } from "@tauri-apps/plugin-fs";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 
 export function baseName(path: string) {
@@ -30,6 +30,42 @@ export function languageForFile(name: string) {
 
 export type OpenedFile = { path: string; text: string };
 
+const MAX_FILE_BYTES = 20 * 1024 * 1024;
+
+// Reads a text file. Refuses very large and binary files, which a save would damage.
+export async function readText(path: string) {
+  if ((await stat(path)).size > MAX_FILE_BYTES) throw new Error("File is larger than 20 MB");
+  const text = await readTextFile(path);
+  if (text.includes("\u0000") || text.includes("\uFFFD")) throw new Error("Not a text file");
+  return text;
+}
+
+// Asks for a folder. Access covers everything inside it. Null means cancelled.
+export function pickFolder() {
+  return open({ title: "Open folder", directory: true, recursive: true });
+}
+
+export type Entry = { name: string; path: string; isFolder: boolean };
+
+// Build output and dependencies are left out, as are hidden (dot) entries.
+const SKIPPED = new Set(["node_modules", "target", "dist"]);
+
+// One level of a folder: folders first, then files, by name.
+export async function listFolder(path: string): Promise<Entry[]> {
+  const entries = await readDir(path);
+  return entries
+    .filter((e) => (e.isDirectory || e.isFile) && !e.name.startsWith("."))
+    .filter((e) => !(e.isDirectory && SKIPPED.has(e.name)))
+    .map((e) => ({
+      name: e.name,
+      path: `${path.replace(/\/$/, "")}/${e.name}`,
+      isFolder: e.isDirectory,
+    }))
+    .sort(
+      (a, b) => Number(b.isFolder) - Number(a.isFolder) || a.name.localeCompare(b.name),
+    );
+}
+
 // Asks for one or more files and reads them as text. Files that cannot be read
 // as text (pictures, programs...) are reported in `failed`. Null means cancelled.
 export async function pickFiles(title = "Open file", extensions?: string[]) {
@@ -41,7 +77,7 @@ export async function pickFiles(title = "Open file", extensions?: string[]) {
   const failed: string[] = [];
   for (const path of paths) {
     try {
-      files.push({ path, text: await readTextFile(path) });
+      files.push({ path, text: await readText(path) });
     } catch (error) {
       console.error("Could not read file:", path, error);
       failed.push(baseName(path));

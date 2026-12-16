@@ -15,6 +15,8 @@ import {
   baseName,
   hashText,
   readIfExists,
+  readText,
+  type OpenedFile,
   languageForFile,
   pickFiles,
   pickSavePath,
@@ -22,6 +24,7 @@ import {
   writeFile,
 } from "../../services/files";
 import { IMPORT_EXTENSIONS, importContent } from "./importNote";
+import { FolderTree } from "./FolderTree";
 import { NoteEditor } from "./NoteEditor";
 import type { Folder, Note } from "./types";
 
@@ -51,6 +54,7 @@ export function NotesView({ section, onShowAll }: Props) {
   const [diskText, setDiskText] = useState<Record<string, string>>({});
   // Code file whose file on disk was changed elsewhere, waiting for a decision.
   const [conflictId, setConflictId] = useState<string | null>(null);
+  const opening = useRef(new Set<string>());
   // Latest notes, for code that runs after a dialog has closed.
   const notesRef = useRef<Note[]>([]);
   notesRef.current = notes;
@@ -197,66 +201,88 @@ export function NotesView({ section, onShowAll }: Props) {
     queueSave(next);
   }
 
-  // Opens text files from disk as code files (a file that is already open just gets its tab).
+  // Shows text read from disk as code files (a file that is already open just gets its tab).
+  function showFiles(files: OpenedFile[], failedNames: string[]) {
+    const messages: string[] = [];
+    if (failedNames.length) {
+      messages.push(`Could not open ${failedNames.join(", ")}: not a text file, or not readable.`);
+    }
+    const added: Note[] = [];
+    let lastId: string | null = null;
+    for (const file of files) {
+      const name = baseName(file.path);
+      const existing = notesRef.current.find(
+        (n) => n.filePath === file.path && n.deletedAt === null,
+      );
+      if (existing) {
+        lastId = existing.id;
+        if (existing.body === file.text) {
+          setDiskText((d) => ({ ...d, [existing.id]: file.text }));
+          update(existing.id, { diskHash: hashText(file.text) });
+        } else if (existing.diskHash === hashText(existing.body)) {
+          // No edits of our own, so simply show the newer text.
+          setDiskText((d) => ({ ...d, [existing.id]: file.text }));
+          update(existing.id, { body: file.text, diskHash: hashText(file.text) });
+        } else if (existing.diskHash !== hashText(file.text)) {
+          messages.push(`${name} has changed on disk. Saving (⌘S) will ask before overwriting it.`);
+        }
+        continue;
+      }
+      const note: Note = {
+        id: crypto.randomUUID(),
+        title: name,
+        body: file.text,
+        updatedAt: Date.now(),
+        pinned: false,
+        favorite: false,
+        deletedAt: null,
+        html: null,
+        folderId: null,
+        kind: "code",
+        language: languageForFile(name),
+        filePath: file.path,
+        diskHash: hashText(file.text),
+      };
+      added.push(note);
+      lastId = note.id;
+    }
+    if (added.length) {
+      setNotes((list) => [...added.reverse(), ...list]);
+      setDiskText((d) => ({ ...d, ...Object.fromEntries(added.map((n) => [n.id, n.body])) }));
+      for (const note of added) {
+        queueSave(note);
+        open(note.id);
+      }
+      setQuery("");
+    }
+    if (lastId) open(lastId);
+    if (messages.length) setNotice(messages.join(" "));
+  }
+
   async function openFiles() {
     if (loadState !== "ready") return;
     setNotice(null);
     try {
       const result = await pickFiles();
-      if (!result) return;
-      const messages: string[] = [];
-      if (result.failed.length) {
-        messages.push(`Could not open ${result.failed.join(", ")}: not a text file, or not readable.`);
-      }
-      const added: Note[] = [];
-      let lastId: string | null = null;
-      for (const file of result.files) {
-        const name = baseName(file.path);
-        const existing = notesRef.current.find(
-          (n) => n.filePath === file.path && n.deletedAt === null,
-        );
-        if (existing) {
-          lastId = existing.id;
-          if (existing.body === file.text) {
-            setDiskText((d) => ({ ...d, [existing.id]: file.text }));
-            update(existing.id, { diskHash: hashText(file.text) });
-          } else if (existing.diskHash !== hashText(file.text)) {
-            messages.push(`${name} has changed on disk. Saving (⌘S) will ask before overwriting it.`);
-          }
-          continue;
-        }
-        const note: Note = {
-          id: crypto.randomUUID(),
-          title: name,
-          body: file.text,
-          updatedAt: Date.now(),
-          pinned: false,
-          favorite: false,
-          deletedAt: null,
-          html: null,
-          folderId: null,
-          kind: "code",
-          language: languageForFile(name),
-          filePath: file.path,
-          diskHash: hashText(file.text),
-        };
-        added.push(note);
-        lastId = note.id;
-      }
-      if (added.length) {
-        setNotes((list) => [...added.reverse(), ...list]);
-        setDiskText((d) => ({ ...d, ...Object.fromEntries(added.map((n) => [n.id, n.body])) }));
-        for (const note of added) {
-          queueSave(note);
-          open(note.id);
-        }
-        setQuery("");
-      }
-      if (lastId) open(lastId);
-      if (messages.length) setNotice(messages.join(" "));
+      if (result) showFiles(result.files, result.failed);
     } catch (error) {
       console.error("Could not open files:", error);
       setNotice("Could not open the file.");
+    }
+  }
+
+  // Opens one file chosen in the folder tree.
+  async function openPath(path: string) {
+    if (loadState !== "ready" || opening.current.has(path)) return;
+    opening.current.add(path); // a double click must not open the file twice
+    setNotice(null);
+    try {
+      showFiles([{ path, text: await readText(path) }], []);
+    } catch (error) {
+      console.error("Could not open file:", path, error);
+      setNotice(`Could not open ${baseName(path)}: not a text file, too large, or not readable.`);
+    } finally {
+      setTimeout(() => opening.current.delete(path), 300);
     }
   }
 
@@ -542,6 +568,9 @@ export function NotesView({ section, onShowAll }: Props) {
               Dismiss
             </button>
           </p>
+        )}
+        {section === "code" && (
+          <FolderTree onOpenFile={(path) => void openPath(path)} onError={setNotice} />
         )}
         {matches.length === 0 ? (
           <p className="empty">{text ? "No notes match your search." : empty}</p>

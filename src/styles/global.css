@@ -620,3 +620,35 @@ button.primary:hover {
   background: var(--side);
   font-size: 12px;
 }
+
+.tree {
+  padding: 0 10px 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.tree-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.list .tree ul {
+  padding: 0;
+}
+
+.list .tree ul ul {
+  padding-left: 12px;
+}
+
+.tree li button {
+  display: block;
+  width: 100%;
+  padding: 3px 6px;
+  overflow: hidden;
+  text-align: left;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
