@@ -130,3 +130,97 @@ h1 {
   padding: 48px 24px;
   text-align: center;
 }
+
+.browser {
+  flex: 1;
+  display: grid;
+  grid-template-columns: clamp(200px, 32%, 280px) 1fr;
+  grid-template-rows: 100%;
+  min-height: 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+  overflow: auto;
+}
+
+.list-tools {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+}
+
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 8px;
+  min-width: 0;
+}
+
+button.primary,
+button.primary:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 6px;
+}
+
+.note-row {
+  display: grid;
+  width: 100%;
+  text-align: left;
+}
+
+.note-row strong,
+.note-row span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.note-row span {
+  color: var(--muted);
+}
+
+.note-row[aria-current="true"] {
+  background: var(--side);
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 20px;
+  min-width: 0;
+}
+
+.detail input.title,
+.detail textarea {
+  border: 0;
+  padding: 4px 0;
+}
+
+.detail .title {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.detail textarea {
+  flex: 1;
+  resize: none;
+  line-height: 1.6;
+}
+
+.detail small {
+  color: var(--muted);
+}

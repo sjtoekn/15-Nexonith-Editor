@@ -1,5 +1,6 @@
 import { useEffect, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { sections, type SectionId } from "../../app/sections";
+import { NotesView } from "../../features/notes/NotesView";
 import { Sidebar } from "./Sidebar";
 
 const MIN = 180;
@@ -84,7 +85,7 @@ export function AppShell() {
           )}
           <h1>{section.label}</h1>
         </header>
-        <p className="empty">{section.empty}</p>
+        <NotesView section={active} onNewNote={() => setActive("all")} />
       </main>
     </div>
   );
