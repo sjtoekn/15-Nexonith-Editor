@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { setEditorPrefs, useEditorPrefs, type Indent } from "../../services/editorPrefs";
 import { CodeEditor } from "./CodeEditor";
 import { languages } from "./languages";
 import { RichEditor } from "./RichEditor";
@@ -40,6 +41,7 @@ export function NoteEditor({
 }: Props) {
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const isCode = note.kind === "code";
+  const prefs = useEditorPrefs();
   const words = note.body.trim() ? note.body.trim().split(/\s+/).length : 0;
   const lines = note.body.split("\n").length;
   const confirming = confirmId === note.id;
@@ -106,6 +108,27 @@ export function NoteEditor({
                 ))}
               </select>
             )}
+            {isCode && (
+              <>
+                <button
+                  type="button"
+                  aria-pressed={prefs.wrap}
+                  title="Wrap long lines"
+                  onClick={() => setEditorPrefs({ wrap: !prefs.wrap })}
+                >
+                  Wrap: {prefs.wrap ? "on" : "off"}
+                </button>
+                <select
+                  aria-label="Indentation"
+                  value={prefs.indent}
+                  onChange={(e) => setEditorPrefs({ indent: e.target.value as Indent })}
+                >
+                  <option value="2">Spaces: 2</option>
+                  <option value="4">Spaces: 4</option>
+                  <option value="tab">Tabs</option>
+                </select>
+              </>
+            )}
             <select
               aria-label="Folder"
               value={folders.some((f) => f.id === note.folderId) ? (note.folderId ?? "") : ""}
@@ -153,7 +176,7 @@ export function NoteEditor({
       <div className="status">
         <span role="status">{saveText[saveState]}</span>
         <span>
-          {isCode ? `${lines} lines` : `${words} words`}, {note.body.length} characters
+          {isCode ? `${lines} ${lines === 1 ? "line" : "lines"}` : `${words} words`}, {note.body.length} characters
         </span>
       </div>
     </div>

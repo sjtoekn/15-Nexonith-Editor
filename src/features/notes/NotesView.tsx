@@ -191,6 +191,8 @@ export function NotesView({ section, onShowAll }: Props) {
         event.preventDefault();
         close(selected.id);
       } else if (key === "f") {
+        // Inside a code file ⌘F opens the editor's own find and replace panel.
+        if (event.defaultPrevented || (event.target as Element | null)?.closest?.(".cm-editor")) return;
         event.preventDefault();
         if (!browsing) onShowAll();
         requestAnimationFrame(() => searchRef.current?.focus());

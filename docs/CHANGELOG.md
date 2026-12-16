@@ -7,6 +7,7 @@ The project is in early development. This changelog records verified repository 
 ## [Unreleased]
 
 ### Added
+- Code editor: find and replace (⌘F inside a code file, ⌘G / ⇧⌘G next and previous match, ⌥G go to line), a Wrap toggle for long lines, and an indentation choice (2 spaces, 4 spaces or tabs). Wrap and indentation are remembered and apply to every code file. Adds the `@codemirror/search` package.
 - Code files: a new Code section with a CodeMirror 6 editor, line numbers, syntax highlighting (JavaScript, TypeScript, HTML, CSS, JSON, Python, Rust, SQL, Markdown) in light and dark themes, a language picker, Tab indent and bracket matching. Code files use the same tabs, pin, favorite, Trash and autosave as notes; All Notes and Folders list notes only. Adds migration 005 (`kind`, `language`) and the `@codemirror/*` packages.
 - Export a note as Markdown, HTML or plain text from the Export button (save dialog; images are embedded). Adds the Tauri dialog and fs plugins, limited to `dialog:allow-save` and `fs:allow-write-text-file` for the chosen file.
 - Markdown support: pasting Markdown text converts it to rich text, and notes can be exported as Markdown.
@@ -29,6 +30,7 @@ The project is in early development. This changelog records verified repository 
 - React error boundary and `docs/CONVENTIONS.md`.
 
 ### Fixed
+- The status bar shows "1 line" instead of "1 lines" for code files.
 - Browser autofill no longer pops up on the title, search, folder name and link inputs.
 - The link bar now closes when focus moves to the editor or title.
 

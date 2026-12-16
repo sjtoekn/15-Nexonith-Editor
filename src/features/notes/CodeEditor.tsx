@@ -3,8 +3,10 @@ import {
   bracketMatching,
   HighlightStyle,
   indentOnInput,
+  indentUnit,
   syntaxHighlighting,
 } from "@codemirror/language";
+import { search, searchKeymap } from "@codemirror/search";
 import { Compartment, EditorState } from "@codemirror/state";
 import {
   drawSelection,
@@ -16,6 +18,7 @@ import {
 } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 import { useEffect, useRef, useState } from "react";
+import { useEditorPrefs, type EditorPrefs } from "../../services/editorPrefs";
 import { loadLanguage } from "./languages";
 import type { Note } from "./types";
 
@@ -35,6 +38,15 @@ const highlight = HighlightStyle.define([
   { tag: tags.emphasis, fontStyle: "italic" },
 ]);
 
+function layoutFor(prefs: EditorPrefs) {
+  const unit = prefs.indent === "tab" ? "\t" : " ".repeat(Number(prefs.indent));
+  return [
+    prefs.wrap ? EditorView.lineWrapping : [],
+    indentUnit.of(unit),
+    EditorState.tabSize.of(prefs.indent === "tab" ? 4 : Number(prefs.indent)),
+  ];
+}
+
 const theme = EditorView.theme({
   "&": { height: "100%", color: "var(--ink)", backgroundColor: "var(--paper)" },
   "&.cm-focused": { outline: "none" },
@@ -49,6 +61,12 @@ const theme = EditorView.theme({
     backgroundColor: "var(--side)",
     color: "var(--muted)",
     border: "none",
+  },
+  ".cm-searchMatch": {
+    backgroundColor: "color-mix(in srgb, var(--accent) 22%, transparent)",
+  },
+  ".cm-searchMatch.cm-searchMatch-selected": {
+    backgroundColor: "color-mix(in srgb, var(--accent) 45%, transparent)",
   },
   ".cm-activeLine": { backgroundColor: "color-mix(in srgb, var(--accent) 8%, transparent)" },
   ".cm-activeLineGutter": {
@@ -77,7 +95,10 @@ export function CodeEditor({ note, readOnly, onChange }: Props) {
   const [parts] = useState(() => ({
     language: new Compartment(),
     access: new Compartment(),
+    layout: new Compartment(),
   }));
+  const prefs = useEditorPrefs();
+  const initialPrefs = useRef(prefs);
   const initial = useRef({ text: note.body, readOnly });
 
   useEffect(() => {
@@ -94,7 +115,9 @@ export function CodeEditor({ note, readOnly, onChange }: Props) {
           indentOnInput(),
           bracketMatching(),
           syntaxHighlighting(highlight),
-          keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
+          search({ top: true }),
+          keymap.of([...searchKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),
+          parts.layout.of(layoutFor(initialPrefs.current)),
           theme,
           EditorView.contentAttributes.of({
             "aria-label": "Code editor",
@@ -133,6 +156,10 @@ export function CodeEditor({ note, readOnly, onChange }: Props) {
       current = false;
     };
   }, [note.language, parts]);
+
+  useEffect(() => {
+    view.current?.dispatch({ effects: parts.layout.reconfigure(layoutFor(prefs)) });
+  }, [prefs, parts]);
 
   useEffect(() => {
     view.current?.dispatch({

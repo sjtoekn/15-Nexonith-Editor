@@ -547,3 +547,61 @@ button.primary:hover {
   border: 1px solid var(--line);
   border-radius: 6px;
 }
+
+/* Find and replace panel of the code editor */
+.cm-panels {
+  background: var(--side);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.cm-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+}
+
+.cm-search br {
+  display: none;
+}
+
+.cm-search input[type="text"],
+.cm-search input:not([type]) {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 2px 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  width: 14em;
+}
+
+.cm-search input[type="checkbox"] {
+  padding: 0;
+  margin: 0 2px 0 6px;
+}
+
+.cm-search button {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 2px 8px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.cm-search button:hover {
+  background: var(--line);
+}
+
+.cm-search label {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.cm-search button[name="close"] {
+  border: 0;
+  background: none;
+  margin-left: auto;
+}

@@ -32,7 +32,9 @@ export function SettingsView() {
       <h2>Keyboard shortcuts</h2>
       <p>⌘N New note</p>
       <p>⌘W Close tab</p>
-      <p>⌘F Search notes</p>
+      <p>⌘F Search notes (find and replace while editing a code file)</p>
+      <p>⌘G Next match, ⇧⌘G previous match (code files)</p>
+      <p>⌥G Go to line (code files)</p>
       <p>⌘B Show or hide sidebar</p>
     </div>
   );
