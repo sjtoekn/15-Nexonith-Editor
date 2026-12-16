@@ -7,6 +7,7 @@ The project is in early development. This changelog records verified repository 
 ## [Unreleased]
 
 ### Added
+- Rich-text note editor (TipTap) with a formatting toolbar: bold, italic, strike, code, headings, lists, quote and code block. Existing plain-text notes open unchanged and are converted only when edited.
 - Folders: create, rename, delete, and move notes between folders (migration 002). Deleting a folder keeps its notes.
 - Trash with restore, delete forever and Empty Trash; deleting a note now moves it to Trash.
 - Pin and Favorite for notes (stored in SQLite), with Pinned and Favorites sections.
@@ -22,6 +23,8 @@ The project is in early development. This changelog records verified repository 
 - Set a restrictive Content Security Policy and removed the unused opener plugin.
 
 ### Changed
+- Removed the "Word wrap" toggle from notes: rich text always wraps. It returns with the code editor.
+- ⌘B is bold inside a note; it still toggles the sidebar elsewhere.
 - Moved the app component and styles into `src/app/` and `src/styles/`.
 - Renamed remaining Universal Editor references to Nexonith Editor.
 - Replaced the starter screen, title and favicon.

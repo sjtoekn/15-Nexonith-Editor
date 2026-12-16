@@ -140,6 +140,7 @@ export function NotesView({ section, onShowAll }: Props) {
       pinned: false,
       favorite: false,
       deletedAt: null,
+      html: null,
       folderId: section === "folders" && currentFolder ? currentFolder.id : null,
     };
     setNotes((list) => [note, ...list]);

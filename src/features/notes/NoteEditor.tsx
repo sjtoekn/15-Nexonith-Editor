@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { RichEditor } from "./RichEditor";
 import type { SaveState } from "../../services/notesDb";
 import type { Folder, Note } from "./types";
 
@@ -35,7 +36,6 @@ export function NoteEditor({
   onRestore,
   onDeleteForever,
 }: Props) {
-  const [wrap, setWrap] = useState(true);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const words = note.body.trim() ? note.body.trim().split(/\s+/).length : 0;
   const confirming = confirmId === note.id;
@@ -59,9 +59,6 @@ export function NoteEditor({
         ))}
       </div>
       <div className="toolbar" role="toolbar" aria-label="Note actions">
-        <button type="button" aria-pressed={wrap} onClick={() => setWrap(!wrap)}>
-          Word wrap: {wrap ? "on" : "off"}
-        </button>
         {trashed ? (
           <>
             <button type="button" onClick={() => onRestore(note.id)}>
@@ -119,14 +116,11 @@ export function NoteEditor({
           value={note.title}
           onChange={(e) => onChange(note.id, { title: e.target.value })}
         />
-        <textarea
-          key={`${note.id}-${wrap}`}
-          aria-label="Note content"
+        <RichEditor
+          key={note.id}
+          note={note}
           readOnly={trashed}
-          placeholder="Start writing"
-          wrap={wrap ? "soft" : "off"}
-          value={note.body}
-          onChange={(e) => onChange(note.id, { body: e.target.value })}
+          onChange={(change) => onChange(note.id, change)}
         />
       </div>
       <div className="status">

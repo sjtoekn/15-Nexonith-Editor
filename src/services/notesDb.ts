@@ -22,13 +22,14 @@ type Row = {
   favorite: number;
   deletedAt: number | null;
   folderId: string | null;
+  html: string | null;
 };
 
 // Loads every note, including those in the Trash.
 export async function loadNotes(): Promise<Note[]> {
   const rows = await (await db()).select<Row[]>(
     `SELECT id, title, body, updated_at AS updatedAt, pinned, favorite, deleted_at AS deletedAt,
-            folder_id AS folderId
+            folder_id AS folderId, content AS html
      FROM notes ORDER BY created_at DESC`,
   );
   return rows.map((row) => ({
@@ -70,13 +71,13 @@ async function write(id: string, note: Note | null) {
     return;
   }
   await database.execute(
-    `INSERT INTO notes (id, title, body, pinned, favorite, created_at, updated_at, deleted_at, folder_id)
-     VALUES ($1, $2, $3, $4, $5, $6, $6, $7, $8)
+    `INSERT INTO notes (id, title, body, pinned, favorite, created_at, updated_at, deleted_at, folder_id, content)
+     VALUES ($1, $2, $3, $4, $5, $6, $6, $7, $8, $9)
      ON CONFLICT(id) DO UPDATE SET
        title = excluded.title, body = excluded.body,
        pinned = excluded.pinned, favorite = excluded.favorite,
        updated_at = excluded.updated_at, deleted_at = excluded.deleted_at,
-       folder_id = excluded.folder_id`,
+       folder_id = excluded.folder_id, content = excluded.content`,
     [
       id,
       note.title,
@@ -86,6 +87,7 @@ async function write(id: string, note: Note | null) {
       note.updatedAt,
       note.deletedAt,
       note.folderId,
+      note.html,
     ],
   );
 }

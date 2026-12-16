@@ -347,3 +347,80 @@ button.primary:hover {
   grid-template-columns: 1fr auto;
   gap: 6px;
 }
+
+.format-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.format-bar button[aria-pressed="true"] {
+  background: var(--side);
+  font-weight: 600;
+}
+
+.rich-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+
+.rich-wrap:focus-within {
+  border-color: var(--line);
+}
+
+.rich {
+  min-height: 100%;
+  padding: 8px 10px;
+  line-height: 1.6;
+  outline: none;
+}
+
+.rich > :first-child {
+  margin-top: 0;
+}
+
+.rich p,
+.rich ul,
+.rich ol,
+.rich blockquote,
+.rich pre {
+  margin: 0 0 0.6em;
+}
+
+.rich h1 { font-size: 1.6em; margin: 0.8em 0 0.4em; }
+.rich h2 { font-size: 1.35em; margin: 0.8em 0 0.4em; }
+.rich h3 { font-size: 1.15em; margin: 0.8em 0 0.4em; }
+
+.rich ul,
+.rich ol {
+  padding-left: 1.5em;
+}
+
+.rich blockquote {
+  padding-left: 12px;
+  border-left: 3px solid var(--line);
+  color: var(--muted);
+}
+
+.rich code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--side);
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.9em;
+}
+
+.rich pre {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--side);
+  overflow: auto;
+}
+
+.rich pre code {
+  padding: 0;
+  background: none;
+}

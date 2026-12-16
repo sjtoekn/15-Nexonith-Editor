@@ -33,7 +33,8 @@ export function AppShell() {
 
   useEffect(() => {
     function onKey(event: globalThis.KeyboardEvent) {
-      if (event.metaKey && event.key.toLowerCase() === "b") {
+      // The note editor uses ⌘B for bold and marks the key as handled.
+      if (!event.defaultPrevented && event.metaKey && event.key.toLowerCase() === "b") {
         event.preventDefault();
         setOpen((value) => !value);
       }
