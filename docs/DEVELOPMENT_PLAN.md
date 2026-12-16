@@ -1,16 +1,16 @@
-# Universal Editor --- Development Plan
+# Nexonith Editor --- Development Plan
 
 **Status:** Initial Tauri desktop launch successful; product features
 are not yet implemented.\
 **Plan date:** 16 December 2026\
 **Initial platform:** macOS on Apple Silicon (Mac mini M1)\
 **Future platforms:** Windows and Linux\
-**Project path:** `~/Downloads/Universal-Editor`\
-**Application identifier:** `com.wadiya.universal-editor`
+**Project path:** `~/Downloads/15-Nexonith-Editor`\
+**Application identifier:** `com.wadiya.nexonith-editor`
 
 ## 1. Product vision
 
-Universal Editor is a free, local-first desktop workspace combining: 1.
+Nexonith Editor is a free, local-first desktop workspace combining: 1.
 **Simple Notes** --- quick plain-text notes. 2. **Advanced Notes** ---
 formatted notes with rich text and Markdown support. 3. **Code Editor**
 --- editing programming and structured-text files.
@@ -23,7 +23,7 @@ suitable editor components in a future free-tools website.
 
   Area                  Decision
   --------------------- ---------------------------------------------
-  Product name          Universal Editor (working name)
+  Product name          Nexonith Editor
   Desktop framework     Tauri 2
   Frontend              React + TypeScript
   Bundler               Vite
@@ -51,8 +51,8 @@ The user reported this environment:
 -   Git: `2.50.1`
 
 The Tauri project generator was run with: - Project:
-`Universal-Editor` - Package: `universal-editor` - Identifier:
-`com.wadiya.universal-editor` - Frontend: TypeScript / JavaScript -
+`15-Nexonith-Editor` - Package: `nexonith-editor` - Identifier:
+`com.wadiya.nexonith-editor` - Frontend: TypeScript / JavaScript -
 Package manager: npm - Template: React - Flavor: TypeScript
 
 The initial Tauri + React welcome screen was successfully launched. This
@@ -65,7 +65,6 @@ Observed source files:
 src/
   App.css
   App.tsx
-  assets/react.svg
   main.tsx
   vite-env.d.ts
 
@@ -322,7 +321,7 @@ This is a future structure, not a claim that these folders already
 exist:
 
 ``` text
-Universal-Editor/
+15-Nexonith-Editor/
 ├── docs/
 │   ├── DEVELOPMENT_PLAN.md
 │   ├── ARCHITECTURE.md
@@ -387,7 +386,7 @@ window sizes. - DMG mounts, installs, and launches successfully.
 Run from the project root:
 
 ``` bash
-cd ~/Downloads/Universal-Editor
+cd ~/Downloads/15-Nexonith-Editor
 
 # Install dependencies
 npm install
@@ -415,7 +414,7 @@ contents.
 
 ``` bash
 cd ~/Downloads
-PROJECT="Universal-Editor"
+PROJECT="15-Nexonith-Editor"
 STAMP=$(date +%Y%m%d-%H%M%S)
 ARCHIVE="${PROJECT}-full-${STAMP}.zip"
 
@@ -445,7 +444,7 @@ products:
 
 ``` bash
 cd ~/Downloads
-PROJECT="Universal-Editor"
+PROJECT="15-Nexonith-Editor"
 STAMP=$(date +%Y%m%d-%H%M%S)
 ARCHIVE="${PROJECT}-handover-${STAMP}.zip"
 
@@ -461,7 +460,7 @@ echo "Created: $HOME/Downloads/$ARCHIVE"
 Inspect before sharing:
 
 ``` bash
-unzip -l ~/Downloads/Universal-Editor-handover-*.zip
+unzip -l ~/Downloads/15-Nexonith-Editor-handover-*.zip
 ```
 
 Never include secrets, API keys, private certificates, signing
@@ -473,7 +472,7 @@ identities, or personal data in a shared ZIP. Include
 Check status:
 
 ``` bash
-cd ~/Downloads/Universal-Editor
+cd ~/Downloads/15-Nexonith-Editor
 git status
 ```
 
@@ -487,7 +486,7 @@ After reviewing `.gitignore`:
 
 ``` bash
 git add .
-git commit -m "Initial Universal Editor project foundation"
+git commit -m "Initial Nexonith Editor project foundation"
 ```
 
 Make small commits after verified milestones. Do not commit
@@ -500,7 +499,7 @@ material.
 2.  Inspect current source files and `package.json`; this plan describes
     intended scope, not necessarily current implementation.
 3.  Check `git status` before editing.
-4.  Keep Universal Editor separate from the user's other projects.
+4.  Keep Nexonith Editor separate from the user's other projects.
 5.  Inspect existing code before replacing it.
 6.  Make one logical change at a time.
 7.  Run relevant checks after each change.

@@ -25,15 +25,15 @@ Rust application
 Verified current files include:
 
 - `src/main.tsx` — React application entry point.
-- `src/App.tsx` — current Tauri starter screen and sample `greet` invocation.
-- `src/App.css` — starter styles.
+- `src/App.tsx` — placeholder application screen.
+- `src/App.css` — placeholder screen styles.
 - `src-tauri/src/lib.rs` — Rust/Tauri library entry point.
 - `src-tauri/src/main.rs` — native application entry point.
 - `src-tauri/tauri.conf.json` — Tauri application configuration.
 - `src-tauri/Cargo.toml` — Rust package and dependencies.
 - `src-tauri/capabilities/default.json` — default capability configuration.
 
-The current screen is still the generated Tauri + React welcome screen. The planned note and code-editing workflows have not yet been implemented.
+The current screen is a simple Nexonith Editor placeholder. The planned note and code-editing workflows have not yet been implemented.
 
 ## 3. Technology decisions
 
@@ -218,15 +218,12 @@ A successful compile alone does not prove that user data is safely saved.
 
 ## 10. Naming and identifiers
 
-The GitHub repository is `15-Nexonith-Editor`. Current project metadata still uses `universal-editor`:
+- Product name and window title: `Nexonith Editor`
+- npm and Rust package: `nexonith-editor`
+- Rust library: `nexonith_editor_lib`
+- Tauri identifier: `com.wadiya.nexonith-editor`
 
-- npm package: `universal-editor`
-- Tauri product name: `universal-editor`
-- Tauri identifier: `com.wadiya.universal-editor`
-- Rust package: `universal-editor`
-- Window title: `universal-editor`
-
-These identifiers are recorded as observed. Decide the final product naming and identifier policy before changing them, since application identifiers can affect installed app identity and user-data locations.
+Changing the identifier later can affect installed app identity and user-data locations.
 
 ## 11. Architecture change process
 

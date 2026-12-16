@@ -2,7 +2,7 @@
 
 **A local-first desktop workspace for notes and code.**
 
-> Project status: Early development. The current repository contains the initial Tauri + React application scaffold. The planned editing features are not implemented yet.
+> Project status: Early development. The current repository contains the Tauri + React application scaffold with a placeholder screen. The planned editing features are not implemented yet.
 
 ## Vision
 
@@ -115,7 +115,7 @@ This describes the current scaffold plus the documentation files. Future feature
 
 ## Product and package naming
 
-The GitHub repository is named `15-Nexonith-Editor`. The current npm package name, Tauri product name, Rust package name, and window title still use `universal-editor`. These identifiers have intentionally not been renamed as part of the documentation update. Confirm the final product naming before changing application metadata.
+The product name is **Nexonith Editor**. The package name is `nexonith-editor` and the application identifier is `com.wadiya.nexonith-editor`.
 
 ## Privacy and safety direction
 

@@ -5,9 +5,9 @@
 
 ## පියවර 1: පදනම
 
-- [ ] 1. `Universal Editor` කියන පරණ නම් අයින් කරන්න (`Cargo.toml` හි `universal_editor_lib`, `main.rs`, docs)
-- [ ] 2. `index.html` title එක "Nexonith Editor" කර favicon එක වෙනස් කරන්න
-- [ ] 3. Starter screen, logos සහ `greet` command එක අයින් කරන්න
+- [x] 1. `Universal Editor` කියන පරණ නම් අයින් කරන්න (`Cargo.toml` හි `universal_editor_lib`, `main.rs`, docs)
+- [x] 2. `index.html` title එක "Nexonith Editor" කර favicon එක වෙනස් කරන්න
+- [x] 3. Starter screen, logos සහ `greet` command එක අයින් කරන්න
 - [ ] 4. `csp: null` වෙනුවට ආරක්ෂිත CSP එකක් දමා Tauri permissions බලන්න
 - [ ] 5. Folder structure, code conventions සහ error handling හදන්න
 

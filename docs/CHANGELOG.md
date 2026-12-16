@@ -6,8 +6,15 @@ The project is in early development. This changelog records verified repository 
 
 ## [Unreleased]
 
+### Changed
+- Renamed remaining Universal Editor references to Nexonith Editor.
+- Replaced the starter screen, title and favicon.
+
+### Removed
+- Starter logos and the sample `greet` command.
+
 ### Planned
-- Replace the generated starter screen with the Nexonith Editor application shell.
+- Build the Nexonith Editor application shell.
 - Build the Simple Notes workflow.
 - Add Advanced Notes / rich-text editing.
 - Add Code Editor functionality.
