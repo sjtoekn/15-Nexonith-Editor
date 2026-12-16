@@ -7,6 +7,7 @@ The project is in early development. This changelog records verified repository 
 ## [Unreleased]
 
 ### Added
+- SQLite storage for notes with autosave.
 - Theme setting (System, Light, Dark) and ⌘N, ⌘W, ⌘F shortcuts.
 - Note tabs, toolbar (word wrap, delete) and status bar.
 - Note list with search and new note; plain-text editing held in memory only.

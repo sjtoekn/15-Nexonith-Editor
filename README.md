@@ -28,7 +28,7 @@ The initial target is macOS on Apple Silicon. Windows and Linux are future platf
 - Simple Notes and note organization.
 - Rich-text / Markdown editing.
 - Code editing features and syntax highlighting.
-- SQLite persistence and local file operations.
+- Local file operations.
 - Autosave, recovery, backup and restore.
 - macOS DMG release packaging.
 
@@ -45,7 +45,7 @@ See [Development Plan](docs/DEVELOPMENT_PLAN.md), [Architecture](docs/ARCHITECTU
 | Package manager | npm | In use |
 | Code editor engine | CodeMirror 6 | Proposed |
 | Rich-text editor | TipTap | Proposed |
-| Database | SQLite | Planned; not integrated |
+| Database | SQLite | Notes storage in place |
 
 ## Development environment
 

@@ -1,16 +1,24 @@
 import { useState } from "react";
+import type { SaveState } from "../../services/notesDb";
 import type { Note } from "./types";
 
 type Props = {
   tabs: Note[];
   note: Note;
+  saveState: SaveState;
   onSelect: (id: string) => void;
   onClose: (id: string) => void;
   onChange: (id: string, change: Partial<Note>) => void;
   onDelete: (id: string) => void;
 };
 
-export function NoteEditor({ tabs, note, onSelect, onClose, onChange, onDelete }: Props) {
+const saveText: Record<SaveState, string> = {
+  saved: "Saved",
+  saving: "Saving…",
+  error: "Not saved. Edit the note to try again.",
+};
+
+export function NoteEditor({ tabs, note, saveState, onSelect, onClose, onChange, onDelete }: Props) {
   const [wrap, setWrap] = useState(true);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const words = note.body.trim() ? note.body.trim().split(/\s+/).length : 0;
@@ -65,7 +73,7 @@ export function NoteEditor({ tabs, note, onSelect, onClose, onChange, onDelete }
         />
       </div>
       <div className="status">
-        <span>Not saved. Notes are lost when you close the app.</span>
+        <span role="status">{saveText[saveState]}</span>
         <span>
           {words} words, {note.body.length} characters
         </span>

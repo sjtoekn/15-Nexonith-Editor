@@ -39,7 +39,7 @@
 
 ## පියවර 6: Database සහ files
 
-- [ ] 20. SQLite, schema සහ migrations
+- [x] 20. SQLite, schema සහ migrations
 - [ ] 21. Open, Save, Save As, file/folder operations
 - [ ] 22. Import/export, permissions, file conflicts
 

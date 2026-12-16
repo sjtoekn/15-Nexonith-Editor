@@ -313,3 +313,14 @@ button.primary:hover {
   color: var(--muted);
   margin: 4px 0;
 }
+
+.settings label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.settings input {
+  margin: 0;
+  accent-color: var(--accent);
+}
