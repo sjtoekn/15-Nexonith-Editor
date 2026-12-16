@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { sections, type SectionId } from "../../app/sections";
-
-type Note = { id: string; title: string; body: string; updatedAt: number };
+import { NoteEditor } from "./NoteEditor";
+import type { Note } from "./types";
 
 type Props = { section: SectionId; onNewNote: () => void };
 
@@ -9,6 +9,7 @@ export function NotesView({ section, onNewNote }: Props) {
   // Kept in memory only until SQLite is added.
   const [notes, setNotes] = useState<Note[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [openIds, setOpenIds] = useState<string[]>([]);
   const [query, setQuery] = useState("");
   const empty = sections.find((s) => s.id === section)!.empty;
 
@@ -19,12 +20,31 @@ export function NotesView({ section, onNewNote }: Props) {
   const text = query.trim().toLowerCase();
   const matches = notes.filter((n) => `${n.title}\n${n.body}`.toLowerCase().includes(text));
   if (section === "recent") matches.sort((a, b) => b.updatedAt - a.updatedAt);
-  const selected = matches.find((n) => n.id === selectedId);
+  const selected = notes.find((n) => n.id === selectedId);
+  const tabs = openIds.flatMap((id) => notes.find((n) => n.id === id) ?? []);
+
+  function open(id: string) {
+    setOpenIds((ids) => (ids.includes(id) ? ids : [...ids, id]));
+    setSelectedId(id);
+  }
+
+  function close(id: string) {
+    const rest = openIds.filter((openId) => openId !== id);
+    setOpenIds(rest);
+    if (id === selectedId) {
+      setSelectedId(rest[Math.min(openIds.indexOf(id), rest.length - 1)] ?? null);
+    }
+  }
+
+  function remove(id: string) {
+    close(id);
+    setNotes((list) => list.filter((n) => n.id !== id));
+  }
 
   function create() {
     const note = { id: crypto.randomUUID(), title: "", body: "", updatedAt: Date.now() };
     setNotes((list) => [note, ...list]);
-    setSelectedId(note.id);
+    open(note.id);
     setQuery("");
     onNewNote();
   }
@@ -60,7 +80,7 @@ export function NotesView({ section, onNewNote }: Props) {
                   type="button"
                   className="note-row"
                   aria-current={n.id === selectedId ? "true" : undefined}
-                  onClick={() => setSelectedId(n.id)}
+                  onClick={() => open(n.id)}
                 >
                   <strong>{n.title || "Untitled"}</strong>
                   <span>{n.body || "No content"}</span>
@@ -71,22 +91,14 @@ export function NotesView({ section, onNewNote }: Props) {
         )}
       </div>
       {selected ? (
-        <div className="detail">
-          <input
-            className="title"
-            aria-label="Note title"
-            placeholder="Untitled"
-            value={selected.title}
-            onChange={(e) => update(selected.id, { title: e.target.value })}
-          />
-          <textarea
-            aria-label="Note content"
-            placeholder="Start writing"
-            value={selected.body}
-            onChange={(e) => update(selected.id, { body: e.target.value })}
-          />
-          <small>Not saved. Notes are lost when you close the app.</small>
-        </div>
+        <NoteEditor
+          tabs={tabs}
+          note={selected}
+          onSelect={setSelectedId}
+          onClose={close}
+          onChange={update}
+          onDelete={remove}
+        />
       ) : (
         <p className="empty">Select a note or create a new one.</p>
       )}

@@ -15,7 +15,7 @@
 
 - [x] 6. App shell, sidebar සහ resizable layout
 - [x] 7. Document/folder browser
-- [ ] 8. Editor area, tabs, toolbar සහ save status
+- [x] 8. Editor area, tabs, toolbar සහ save status
 - [ ] 9. Light/dark theme, empty states, keyboard navigation
 
 ## පියවර 3: Simple Notes

@@ -7,6 +7,7 @@ The project is in early development. This changelog records verified repository 
 ## [Unreleased]
 
 ### Added
+- Note tabs, toolbar (word wrap, delete) and status bar.
 - Note list with search and new note; plain-text editing held in memory only.
 - App shell with a resizable, collapsible sidebar (⌘B) and empty states.
 - React error boundary and `docs/CONVENTIONS.md`.
