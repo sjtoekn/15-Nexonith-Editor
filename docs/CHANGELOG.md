@@ -1,0 +1,53 @@
+# Changelog
+
+All notable project changes should be recorded in this file.
+
+The project is in early development. This changelog records verified repository and scaffold milestones; it does not imply that planned editor features are complete.
+
+## [Unreleased]
+
+### Planned
+- Replace the generated starter screen with the Nexonith Editor application shell.
+- Build the Simple Notes workflow.
+- Add Advanced Notes / rich-text editing.
+- Add Code Editor functionality.
+- Integrate local persistence using SQLite and ordinary files.
+- Add autosave, recovery, backup and restore.
+- Prepare macOS packaging.
+
+## [0.1.0] — 2026-12-16
+
+### Added
+- Initial Tauri 2 + React + TypeScript + Vite project scaffold.
+- Rust application scaffold.
+- npm dependency lockfile.
+- Tauri configuration, default capability configuration and application icons.
+- Initial development plan at `docs/DEVELOPMENT_PLAN.md`.
+- Git repository initialized on the `main` branch.
+- Initial commit: `744d08e` — `Initial commit: Nexonith Editor project setup`.
+- GitHub remote configured and initial `main` branch pushed to `https://github.com/sjtoekn/15-Nexonith-Editor.git`.
+
+### Verified
+- Default Tauri + React starter application launched successfully in development.
+- Initial source and configuration files inspected.
+- `.gitignore` updated to exclude environment secrets, Rust build output and local database files.
+
+### Not implemented in this version
+- Simple Notes.
+- Advanced Notes / rich-text editing.
+- CodeMirror integration.
+- TipTap integration.
+- SQLite integration.
+- Application-level note/file persistence.
+- Autosave and recovery.
+- macOS DMG release.
+
+---
+
+## Changelog rules
+
+- Use `Added`, `Changed`, `Fixed`, `Removed`, `Security`, `Verified`, `Planned` or `Not implemented` headings as appropriate.
+- Record user-visible or developer-relevant changes.
+- Only mark a feature as implemented after the code exists and the behavior has been tested.
+- Keep planned work under `Unreleased`.
+- Add dates and commit identifiers when they are known.
