@@ -66,15 +66,16 @@ let waiters: (() => void)[] = [];
 // Manual save (⌘S) and the check before closing: writes anything still waiting,
 // retries after an error, and resolves when nothing more is being written.
 export function saveNow() {
-  return new Promise<void>((resolve) => {
+  const notes = new Promise<void>((resolve) => {
     waiters.push(resolve);
     void flush();
   });
+  return Promise.all([notes, folderQueue]).then(() => {});
 }
 
 // True while changes are waiting to be written, or could not be written.
 export function hasUnsavedChanges() {
-  return running || pending.size > 0;
+  return running || pending.size > 0 || folderJobs > 0;
 }
 
 // Permanently removes a note. Normal deletes only set deletedAt (Trash).
@@ -183,8 +184,10 @@ export async function loadFolders() {
 
 // Folder changes are rare, so they run one after another in their own queue.
 let folderQueue: Promise<void> = Promise.resolve();
+let folderJobs = 0;
 
 function queueFolderJob(job: (database: Database) => Promise<unknown>) {
+  folderJobs++;
   folderQueue = folderQueue.then(async () => {
     listener("saving");
     try {
@@ -193,6 +196,8 @@ function queueFolderJob(job: (database: Database) => Promise<unknown>) {
     } catch (error) {
       console.error("Could not save folders:", error);
       listener("error");
+    } finally {
+      folderJobs--;
     }
   });
 }

@@ -20,6 +20,7 @@ import { tags } from "@lezer/highlight";
 import { useEffect, useRef, useState } from "react";
 import { useEditorPrefs, type EditorPrefs } from "../../services/editorPrefs";
 import { loadLanguage } from "./languages";
+import { lineEndingOf, withLineEnding } from "./lineEndings";
 import type { Note } from "./types";
 
 // Colors come from CSS variables (--syn-*) so light and dark themes both work.
@@ -100,6 +101,9 @@ export function CodeEditor({ note, readOnly, onChange }: Props) {
   const prefs = useEditorPrefs();
   const initialPrefs = useRef(prefs);
   const initial = useRef({ text: note.body, readOnly });
+  // The editor works with "\n"; a file that used "\r\n" gets it back.
+  const lineEnding = useRef("\n");
+  lineEnding.current = lineEndingOf(note.body, lineEnding.current);
 
   useEffect(() => {
     const editor = new EditorView({
@@ -130,7 +134,7 @@ export function CodeEditor({ note, readOnly, onChange }: Props) {
           ]),
           EditorView.updateListener.of((update) => {
             if (update.docChanged) {
-              latest.current({ body: update.state.doc.toString() });
+              latest.current({ body: withLineEnding(update.state.doc.toString(), lineEnding.current) });
             }
           }),
         ],

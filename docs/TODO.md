@@ -47,7 +47,10 @@
 
 - [ ] 23. Crash recovery, backup සහ restore (code ලියා ඇත; Mac එකේ test කළ පසු ✅)
 - [ ] 24. Settings සහ keyboard shortcuts (code ලියා ඇත; Mac එකේ test කළ පසු ✅)
-- [ ] 25. Accessibility, performance, security, data-integrity tests
+- [ ] 25. Accessibility, performance, security, data-integrity tests (`npm test` ඇත; ඉතිරිව ඇත්තේ අතින් කරන test)
+  - VoiceOver (⌘F5) සහ keyboard පමණක් භාවිතයෙන් app එක පරීක්ෂා කිරීම
+  - ලොකු note / code file එකක type කරන විට හිරවීම් බැලීම
+  - දන්නා සීමා: linked file ලියන විදිය atomic නැහැ; UTF-8 BOM නැති වේ; backup encrypt නැහැ; ඉතා දිග note list එක virtualize කර නැහැ
 
 ## පියවර 8: Release
 

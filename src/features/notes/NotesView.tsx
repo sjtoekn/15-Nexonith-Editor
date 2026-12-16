@@ -218,6 +218,8 @@ export function NotesView({ section, onShowAll }: Props) {
     // Only real edits change "last updated"; pin, favorite and trash do not.
     const edited = "title" in change || "body" in change;
     const next = { ...current, ...change, updatedAt: edited ? Date.now() : current.updatedAt };
+    // A second change before the next render must build on this one.
+    notesRef.current = notesRef.current.map((n) => (n.id === id ? next : n));
     setNotes((list) => list.map((n) => (n.id === id ? next : n)));
     queueSave(next);
   }
@@ -493,13 +495,12 @@ export function NotesView({ section, onShowAll }: Props) {
       <div className="list">
         {section === "folders" && (
           <div className="folder-bar">
-            <div className="folder-tabs" role="tablist" aria-label="Folders">
+            <div className="folder-tabs" role="group" aria-label="Folders">
               {[{ id: "none", name: "No folder" }, ...folders].map((f) => (
                 <button
                   key={f.id}
                   type="button"
-                  role="tab"
-                  aria-selected={f.id === folderView || (f.id === "none" && !currentFolder)}
+                  aria-pressed={f.id === folderView || (f.id === "none" && !currentFolder)}
                   onClick={() => {
                     setFolderView(f.id);
                     setConfirmFolder(false);

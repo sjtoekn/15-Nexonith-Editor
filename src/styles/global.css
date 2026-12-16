@@ -9,7 +9,7 @@
   --syn-keyword: #a626a4;
   --syn-string: #3f7d20;
   --syn-number: #b4551a;
-  --syn-comment: #8a8f9e;
+  --syn-comment: #666b7a;
   --syn-function: #2c5fd1;
   --syn-type: #0f7b8a;
   --syn-property: #c0392b;
@@ -406,7 +406,7 @@ button.primary:hover {
   gap: 4px;
 }
 
-.folder-tabs button[aria-selected="true"] {
+.folder-tabs button[aria-pressed="true"] {
   background: var(--side);
   font-weight: 600;
 }
